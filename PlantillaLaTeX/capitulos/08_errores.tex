@@ -1,0 +1,48 @@
+\chapter{Errores y Resolución de Incidencias}
+\section{Gestión de Almacenamiento y Traslado de Evidencias mediante Carpeta Compartida}
+
+\subsection{Justificación Teórica del Agotamiento del Disco Virtual}
+Durante la fase de adquisición de memoria volátil mediante el módulo del kernel \textbf{LiME} (\textit{Linux Memory Extractor}), se produjo el error crítico \texttt{No space left on device} al intentar registrar la firma criptográfica SHA-256 del volcado generado (\texttt{analisisRam.lime}). Desde el punto de vista de la arquitectura de sistemas y la adquisición forense, este fenómeno responde a tres factores técnicos concurrentes:
+
+\begin{itemize}
+    \item \textbf{Correspondencia 1:1 entre RAM física asignada y volcado lineal:} LiME realiza una lectura secuencial directa de los rangos de memoria física mapeados en el espacio de direcciones del kernel (\texttt{iomem}) sin aplicar algoritmos de compresión (los cuales alterarían la volatilidad y el rendimiento de captura). En consecuencia, el tamaño del archivo de imagen generado ($S_{\text{volcado}}$) es prácticamente idéntico a la memoria RAM asignada a la máquina virtual ($S_{\text{RAM}} \approx 8\text{ GiB}$).
+    \item \textbf{Margen crítico en el sistema de archivos (\texttt{ext4}):} El volumen raíz (\texttt{/dev/sda1}) disponía de una capacidad total de $24\text{ GiB}$, de los cuales $15\text{ GiB}$ ($64\%$) estaban ocupados por el sistema operativo y sus dependencias, dejando únicamente $8,2\text{ GiB}$ disponibles. Al volcar una imagen de $\approx 8\text{ GiB}$, el espacio libre efectivo se redujo a $0\text{ bytes}$ útiles para el usuario estándar.
+    \item \textbf{Bloques reservados del sistema de archivos y riesgo de colapso gráfico:} Por diseño, los sistemas de archivos \texttt{ext4} reservan por defecto un $5\%$ de los bloques para procesos privilegiados (\texttt{root}) y demonios críticos del sistema, evitando que la fragmentación degrade el rendimiento. Cuando un proceso de usuario agota el $95\%$ restante, cualquier operación de escritura posterior (como la redirección mediante \texttt{tee} o la creación de \textit{sockets} X11 y archivos temporales de sesión por parte de \texttt{lightdm} y \texttt{Xorg}) falla inmediatamente, impidiendo el arranque o la estabilidad del entorno gráfico si se reinicia el sistema en ese estado.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{solucionProblemaEspacio.png}
+    \caption{Agotamiento del disco virtual durante la adquisición de memoria con LiME y estado del espacio libre antes del traslado de la evidencia.}
+    \label{fig:agotamiento-disco}
+\end{figure}
+
+\subsection{Procedimiento de Resolución en Caliente y Traslado a Carpeta Compartida}
+Para liberar el disco virtual sin apagar la máquina virtual (preservando tanto la estabilidad del entorno gráfico como la integridad de la evidencia adquirida), se configuró un puente de almacenamiento con el sistema anfitrión (\textit{macOS}) mediante el controlador de sistemas de archivos de VirtualBox (\texttt{vboxsf}):
+
+\begin{enumerate}
+    \item \textbf{Habilitación de la carpeta compartida en el hipervisor:} Desde las preferencias de dispositivos de VirtualBox en \textit{macOS}, se vinculó un directorio local del anfitrión con permisos de lectura/escritura y montaje automático habilitado, permitiendo acceder al almacenamiento físico SSD del Mac sin consumir bloques del disco virtual (\texttt{.vdi}).
+    \item \textbf{Montaje manual del sistema de archivos \texttt{vboxsf}:} Al realizarse la conexión en caliente sin reiniciar las \textit{Guest Additions}, se creó un punto de montaje dedicado en Kali Linux y se enlazó manualmente el recurso compartido:
+    \begin{verbatim}
+sudo mkdir -p /mnt/mac
+sudo mount -t vboxsf EvidenciasMac /mnt/mac
+    \end{verbatim}
+    \item \textbf{Migración de la evidencia entre sistemas de archivos:} Se trasladó el volcado de $8\text{ GiB}$ desde el sistema de archivos \texttt{ext4} interno hacia el volumen compartido \texttt{APFS} del anfitrión:
+    \begin{verbatim}
+sudo mv /home/alvlope/Desktop/Evidencias/analisisRam.lime /mnt/mac/
+    \end{verbatim}
+    Al cruzar fronteras de sistemas de archivos distintos, la operación \texttt{mv} ejecutó una copia secuencial completa seguida de la liberación de los inodos originales en \texttt{/dev/sda1}, recuperando inmediatamente los $8,2\text{ GiB}$ libres en Kali Linux mientras el archivo permanecía accesible en \texttt{/mnt/mac/analisisRam.lime} para su posterior análisis con Volatility 3.
+    \item \textbf{Descarga del módulo del kernel y verificación de cadena de custodia:} Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante \texttt{sudo rmmod lime}, se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
+    \begin{verbatim}
+mkdir -p ~/evidencias_forenses
+sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidencia.txt
+    \end{verbatim}
+    La coincidencia exacta con el hash calculado antes del traslado (\texttt{332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b3}) validó la integridad forense del volcado.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{HashPruebas.png}
+    \caption{Verificación de la huella SHA-256 de la evidencia tras el traslado a la carpeta compartida del anfitrión.}
+    \label{fig:hash-evidencia}
+\end{figure}
