@@ -1,0 +1,27 @@
+\chapter{Análisis de la Memoria Volátil con Volatility 3}
+\section{Instalación de Volatility 3 mediante entorno virtual de Python (\texttt{venv})}
+
+Con el objetivo de desplegar el marco de trabajo \textit{Volatility 3} de forma limpia, aislada y sin comprometer las dependencias globales del sistema operativo Kali Linux, se optó por su instalación desde el repositorio oficial mediante un entorno virtual de Python (\texttt{venv}).
+
+En primera instancia, se preparó el sistema instalando el soporte para entornos virtuales correspondiente a la versión de Python instalada en la máquina (\texttt{python3.11-venv}) junto con el gestor de paquetes \texttt{pip}:
+
+\begin{verbatim}
+sudo apt update && sudo apt install -y python3.11-venv python3-pip
+\end{verbatim}
+
+A continuación, tras limpiar posibles restos de configuraciones previas fallidas dentro del directorio clonado de \texttt{volatility3}, se procedió a inicializar el entorno aislado y a activarlo en la sesión actual de la terminal:
+
+\begin{verbatim}
+rm -rf venv
+python3 -m venv venv
+source venv/bin/activate
+\end{verbatim}
+
+La activación del entorno se verifica mediante el prefijo \texttt{(venv)} en el indicador de comandos, lo que garantiza que todas las librerías instaladas a partir de ese momento quedan encapsuladas exclusivamente para la herramienta forense. Finalmente, se actualizó el gestor \texttt{pip} y se instaló \textit{Volatility 3} en modo editable a partir de su código fuente:
+
+\begin{verbatim}
+pip install --upgrade pip
+pip install -e .
+\end{verbatim}
+
+Para validar el despliegue correcto de la herramienta y confirmar la disponibilidad de sus complementos de análisis para sistemas Linux, se ejecutó el comando de ayuda \texttt{vol -h}, obteniendo el listado completo de módulos operativos listos para examinar el volcado de memoria RAM.
