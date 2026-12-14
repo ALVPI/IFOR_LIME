@@ -4,8 +4,7 @@
 %  Este fichero SOLO ensambla el proyecto. No contiene diseño (está en
 %  styles/mistilo.sty) ni texto largo (está en las carpetas):
 %     frontmatter/  resumen, abstract y agradecimientos
-%     capitulos/    los seis capítulos
-%     apendices/    los apéndices
+%     capitulos/    capítulos (incidencias/instalación LiME y Volatility)
 %     bib/refs.bib  la bibliografía
 %     Recursos/     imágenes y logo
 %
@@ -53,9 +52,9 @@
 
 % ---- Compilar solo un capítulo mientras trabajas ----
 % En una memoria larga, compilar todo tarda. Descomenta para compilar
-% únicamente el capítulo 4; los demás conservan su numeración (\include).
+% únicamente el capítulo 7; los demás conservan su numeración (\include).
 % Vuelve a comentarla al terminar o faltarán capítulos en el PDF.
-% \includeonly{capitulos/04_implementacion}
+% \includeonly{capitulos/07_previo}
 
 \begin{document}
 
@@ -79,23 +78,11 @@
 
 % \include empieza en página nueva y permite \includeonly.
 % PARA AÑADIR UN CAPÍTULO NUEVO:
-%   1) crea capitulos/07_xxx.tex que empiece por \chapter{...}
-%   2) añade aquí:  \include{capitulos/07_xxx}
-\include{capitulos/01_introduccion}
-\include{capitulos/02_estado_arte}
-\include{capitulos/03_diseno}
-\include{capitulos/04_implementacion}
-\include{capitulos/05_resultados}
-\include{capitulos/06_conclusiones}
+%   1) crea capitulos/NN_nombre.tex que empiece por \chapter{...}
+%   2) añade aquí:  \include{capitulos/NN_nombre}
 \include{capitulos/07_previo}
 \include{capitulos/08_errores}
 \include{capitulos/09_volatility}
-
-% ---- Apéndices ----
-% \appendix hace que los capítulos siguientes se numeren A, B, C...
-\appendix
-\include{apendices/A_instalacion}
-\include{apendices/B_datos}
 
 % ---- Bibliografía ----
 % Imprime solo las referencias realmente citadas con \cite.

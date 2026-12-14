@@ -46,3 +46,29 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
     \caption{Verificación de la huella SHA-256 de la evidencia tras el traslado a la carpeta compartida del anfitrión.}
     \label{fig:hash-evidencia}
 \end{figure}
+
+\section{Metodología de Preprocesamiento y Resolución de Incidencias en el Análisis de Memoria}
+
+Durante la fase de análisis forense de la imagen de memoria física adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}), surgieron dos impedimentos técnicos inherentes a la arquitectura de \textbf{Volatility 3} frente a núcleos Linux modernos (\texttt{6.8.11-amd64}). A continuación, se detallan las actuaciones realizadas sobre una copia de trabajo y su fundamentación teórica.
+
+\subsection{1. Generación de la Tabla de Símbolos Intermedios (ISF)}
+\textbf{Problema detectado:} Al invocar los complementos de análisis (\texttt{linux.pslist}), el motor \texttt{automagic} devolvió el error \texttt{Unsatisfied requirement: kernel.symbol\_table\_name}.
+
+\textbf{Justificación teórica:} A diferencia de los sistemas Windows —cuyos símbolos de depuración (PDB) son descargados dinámicamente desde los servidores públicos de Microsoft—, cada compilación del kernel de Linux presenta desplazamientos únicos en sus estructuras internas (\texttt{task\_struct}, tablas de descriptores, etc.). Sin un mapa exacto de símbolos, Volatility 3 no puede interpretar los bytes crudos de la memoria RAM.
+
+\textbf{Actuación realizada:}
+\begin{enumerate}
+	\item Se recuperó el paquete de depuración correspondiente a la versión exacta del núcleo capturado (\texttt{linux-image-6.8.11-amd64-dbg}) desde los repositorios históricos de Kali Linux (\texttt{old.kali.org}) para extraer el binario sin recortar (\texttt{vmlinux-6.8.11-amd64}) y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).
+	\item Mediante la herramienta \texttt{dwarf2json}, se tradujo la información de depuración DWARF al formato JSON comprimido (\textit{Intermediate Symbol Format}, ISF) requerido por Volatility 3 (\texttt{kali-6.8.11-amd64.json.xz}), validando su integridad y coincidencia de \textit{banner} mediante el plugin \texttt{isfinfo}.
+\end{enumerate}
+
+\subsection{2. Conversión de Contenedor LiME a Imagen Plana (RAW) y Desambiguación de KASLR}
+\textbf{Problema detectado:} Pese a disponer de una tabla de símbolos válida (216\,473 símbolos reconocidos), la validación de la capa de traducción falló con el diagnóstico \texttt{No suitable linux banner could be matched}.
+
+\textbf{Justificación teórica:} Este bloqueo obedece a dos factores combinados:
+\begin{itemize}
+	\item \textbf{Contaminación de memoria por caché de paquetes:} El escaneo con \texttt{banners.Banners} reveló la presencia simultánea en RAM del \textit{banner} activo del kernel (\texttt{6.8.11-amd64}) junto con siete cadenas residuales de una versión posterior (\texttt{7.2.15+kali-amd64}) cargadas en los búferes de disco durante las consultas a los repositorios \texttt{apt}.
+	\item \textbf{Fragmentación de rangos y KASLR:} El formato \texttt{LiME} almacena los rangos de memoria física no contiguos precedidos por cabeceras de 32 bytes (\texttt{magic 0x4c694d45}). En núcleos Linux 6.8+ con aleatorización de espacio de direcciones del kernel (\textit{KASLR}) y \texttt{PREEMPT\_DYNAMIC}, la capa \texttt{LimeLayer} de Volatility 3 (v2.29.0) presenta dificultades para calcular el desplazamiento físico-virtual (\textit{kaslr\_shift}) cuando coexisten múltiples firmas de \textit{banner}.
+\end{itemize}
+
+\textbf{Actuación realizada:} Preservar intacta la evidencia original (\texttt{evidencias.lime}) y generar una copia de trabajo en formato binario plano (\texttt{evidencias.raw}). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.

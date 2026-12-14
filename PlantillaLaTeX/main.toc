@@ -1,0 +1,33 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{\es@scroman {i}}{chapter*.1}%
+\contentsline {chapter}{Abstract}{\es@scroman {ii}}{chapter*.2}%
+\babel@toc {english}{}\relax 
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Agradecimientos}{\es@scroman {iii}}{chapter*.3}%
+\contentsline {chapter}{\numberline {1}Introducción}{1}{chapter.1}%
+\contentsline {chapter}{\numberline {2}Estado del arte}{2}{chapter.2}%
+\contentsline {chapter}{\numberline {3}Diseño}{3}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Implementación}{4}{chapter.4}%
+\contentsline {chapter}{\numberline {5}Resultados}{5}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Conclusiones}{6}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Previo}{7}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Resumen Ejecutivo}{7}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Desglose Detallado de Incidencias y Soluciones}{8}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}1. Dimensionamiento de Recursos y Soporte Passthrough en MacBook i9}{8}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}2. Pantalla Negra, Pérdida de Refresco y Error \texttt {vmwgfx}}{8}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}3. Fallo de Arranque del Entorno Gráfico (Caída en \texttt {tty1})}{8}{subsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.2.4}4. Pérdida de Conectividad a Internet en la VM}{8}{subsection.7.2.4}%
+\contentsline {subsection}{\numberline {7.2.5}5. Error de Firma Criptográfica GPG (\texttt {NO\_PUBKEY})}{9}{subsection.7.2.5}%
+\contentsline {subsection}{\numberline {7.2.6}6. Congelación del Sistema durante \texttt {apt upgrade} y Diálogos de \texttt {libc6}}{9}{subsection.7.2.6}%
+\contentsline {subsection}{\numberline {7.2.7}7. Desfase de Cabeceras del Kernel, Error \texttt {run-parts} y Compilación de LiME}{9}{subsection.7.2.7}%
+\contentsline {chapter}{\numberline {8}Errores y Resolución de Incidencias}{11}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Gestión de Almacenamiento y Traslado de Evidencias mediante Carpeta Compartida}{11}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Justificación Teórica del Agotamiento del Disco Virtual}{11}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Procedimiento de Resolución en Caliente y Traslado a Carpeta Compartida}{12}{subsection.8.1.2}%
+\contentsline {section}{\numberline {8.2}Metodología de Preprocesamiento y Resolución de Incidencias en el Análisis de Memoria}{14}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}1. Generación de la Tabla de Símbolos Intermedios (ISF)}{14}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}2. Conversión de Contenedor LiME a Imagen Plana (RAW) y Desambiguación de KASLR}{14}{subsection.8.2.2}%
+\contentsline {chapter}{\numberline {9}Análisis de la Memoria Volátil con Volatility 3}{15}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Instalación de Volatility 3 mediante entorno virtual de Python (\texttt {venv})}{15}{section.9.1}%
+\contentsline {chapter}{\numberline {A}Instalación}{16}{appendix.Alph1}%
+\contentsline {chapter}{\numberline {B}Conjuntos de datos}{17}{appendix.Alph2}%
