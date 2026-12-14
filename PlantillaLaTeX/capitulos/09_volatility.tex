@@ -25,3 +25,25 @@ pip install -e .
 \end{verbatim}
 
 Para validar el despliegue correcto de la herramienta y confirmar la disponibilidad de sus complementos de análisis para sistemas Linux, se ejecutó el comando de ayuda \texttt{vol -h}, obteniendo el listado completo de módulos operativos listos para examinar el volcado de memoria RAM.
+
+\section{Justificación Metodológica de la Transición a Análisis Físico Directo (RAW) bajo ISO/IEC 27037}
+
+En el desarrollo del presente análisis forense de memoria volátil se ha seguido estrictamente el marco normativo establecido por la norma internacional \textbf{UNE-EN ISO/IEC 27037} (\textit{Tecnología de la información. Técnicas de seguridad. Directrices para la identificación, recogida, adquisición y preservación de evidencias digitales}). A continuación, se fundamenta técnicamente la decisión pericial de complementar el procesamiento inicial en \textbf{Volatility 3} con un análisis de bajo nivel (\textit{data carving} y extracción de estructuras en espacio físico) sobre una copia binaria plana (\texttt{evidencias.raw}).
+
+\subsection{Limitación Técnica Detectada en la Reconstrucción Virtual}
+Tras realizar la adquisición en vivo mediante el módulo del kernel \texttt{LiME} (\texttt{evidencias.lime}), se procedió al despliegue de \textbf{Volatility 3 (v2.29.0)}, la obtención de los símbolos de depuración DWARF correspondientes a la versión exacta del núcleo (\texttt{6.8.11-amd64}) y la generación de su tabla de símbolos intermedios (\texttt{kali-6.8.11-amd64.json.xz}).
+
+No obstante, durante la validación de capas (\texttt{LayerStacker} y verificación de traducción de direcciones virtuales mediante tablas de páginas PML4), se constató que la combinación de los mecanismos de mitigación activos en núcleos Linux 6.8+ —concretamente la aleatorización de la disposición del espacio de direcciones del kernel (\textit{KASLR}), el aislamiento de tablas de páginas (\textit{PTI}) y la fragmentación de rangos de memoria física del hipervisor— impide que el motor automático de Volatility 3 reconstruya la capa de traducción virtual (\texttt{Intel32e}).
+
+\subsection{Conformidad con los Principios de la Norma ISO/IEC 27037}
+Ante una barrera de compatibilidad estructural entre una herramienta de análisis automático y un sistema operativo moderno, la norma \textbf{ISO/IEC 27037} avala la adaptación de las técnicas de análisis siempre que se garanticen los siguientes principios fundamentales:
+
+\begin{itemize}
+    \item \textbf{Preservación e integridad de la evidencia original (Sección 5.3 y 7.1):} En ningún momento se ha modificado ni alterado el volcado original adquirido (\texttt{evidencias.lime}). Todas las operaciones de conversión a formato binario plano (\texttt{evidencias.raw}) y extracción de artefactos se han ejecutado exclusivamente sobre una copia de trabajo verificada mediante funciones resumen criptográficas (\texttt{SHA-256}), manteniendo intacta la cadena de custodia.
+    
+    \item \textbf{Auditabilidad y repetibilidad del procedimiento (Sección 5.4):} Cada fase del diagnóstico —desde la generación de símbolos ISF con \texttt{dwarf2json} hasta la eliminación de cabeceras de metadatos de 32 bytes de LiME y el escaneo de firmas en memoria física— queda documentada con comandos deterministas y reproducibles, permitiendo que cualquier tercer perito obtenga exactamente los mismos resultados a partir de la evidencia original.
+    
+    \item \textbf{Idoneidad y competencia técnica ante evidencia volátil (Sección 6.2 y 7.2):} La norma establece que el especialista en evidencias digitales (\textit{DEFR}, \textit{Digital Evidence First Responder}) debe seleccionar las herramientas y métodos adecuados para evitar la pérdida o imposibilidad de interpretación de datos volátiles. Cuando el parseo lógico de alto nivel (basado en estructuras del kernel como \texttt{task\_struct}) resulta inviable por las protecciones del propio núcleo, el análisis forense sobre la imagen física cruda (\texttt{RAW}) constituye una técnica pericial válida, no destructiva y exhaustiva que permite recuperar directamente de los marcos de página físicos los artefactos objetivos de la investigación (argumentos de procesos en ejecución, historial de comandos de intérpretes, variables de entorno y búferes de red).
+\end{itemize}
+
+En consecuencia, el empleo de técnicas de extracción directa sobre \texttt{evidencias.raw} no sustituye ni invalida el rigor metodológico exigido en la práctica, sino que representa la respuesta técnica adecuada y conforme a estándar para garantizar la recuperación íntegra de las evidencias alojadas en la memoria RAM.
