@@ -1,0 +1,382 @@
+================================================================================
+INFORME DE EXTRACCIÓN FORENSE EN MEMORIA FÍSICA (RAW)
+Fecha de análisis: 2026-12-15 12:22:55
+================================================================================
+
+[1] CADENA DE CUSTODIA E INTEGRIDAD (ISO/IEC 27037)
+--------------------------------------------------------------------------------
+Evidencia original : /mnt/mac/evidencias.lime
+SHA-256 original   : 332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b33
+Copia de trabajo   : /mnt/mac/evidencias.raw (9.06 GB)
+SHA-256 trabajo    : 4f7cfa622a22a1c997a43ac1b2c5d426b4a99e9f7789d84e28f5f303943252c8
+
+[2] IDENTIFICACIÓN DEL NÚCLEO EN MEMORIA (KERNEL BANNER)
+--------------------------------------------------------------------------------
+  Linux version 6.8.11-amd64 (devel@kali.org) (x86_64-linux-gnu-gcc-13 (Debian 13.2.0-25) 13.2.0, GNU ld (GNU Binutils for Debian) 2.42) #1 SMP PREE
+
+[3] VARIABLES DE ENTORNO DE SESIÓN RECUPERADAS
+--------------------------------------------------------------------------------
+  DISPLAY=%s
+  DISPLAY=:0
+  DISPLAY=:0$
+  DISPLAY=:0.0
+  HOME=%s
+  HOME=/
+  HOME=/ho!
+  HOME=/home/alvlope
+  HOME=/root
+  HOME=/var/lib/colord
+  LOGNAME=alvlope
+  LOGNAME=root
+  LOGNAME=rtkit
+  OLDPWD=/home/alvlope
+  OLDPWD=/home/alvlope/LiME
+  OLDPWD=/home/alvlope/LiME/src
+  PWD=%s ;
+  PWD=/
+  PWD=/home/alvlope
+  PWD=/home/alvlope/LiME
+  PWD=/home/alvlope/LiME/src
+  SHELL=%s
+  SHELL=/bin/sh
+  SHELL=/usr/bin/zsh
+  SSH_CLIENT=::1 37492 22
+  SSH_CONNECTION=%.50s %d %.50s %d
+  SSH_CONNECTION=::1 37492 ::1 22
+  SSH_TTY=/dev/pts/2
+  USER=%s
+  USER=alvlope
+  USER=colord
+  USER=polkitd
+  USER=root
+  USER=rtkit
+  XDG_SESSION_TYPE=tty
+  XDG_SESSION_TYPE=unspecified
+  XDG_SESSION_TYPE=x11
+
+[4] PROCESOS EN EJECUCIÓN Y ARGUMENTOS (ARGV)
+--------------------------------------------------------------------------------
+  /bin/bash blobManifest incoming names || n_names == 0 UNIQ_T(_i, 74) >= 0 a = sd_json_variant_string(e) ../src/shared/userdb-dropin.c %s/%u.user-privileged %u.user
+  /bin/mount -- -o
+  /bin/mount /sbin/mount cannot execute mount /proc unavailable. nfs r /proc/mounts out of memory  (deleted)
+  /bin/python3 eval "exec /bin/python3 #!/usr/bin/python3
+  /bin/sh  "
+  /bin/sh %s+= %s= STTY (  )  unterminated `%s...)' setrlimit failed: %e job table full
+  /bin/sh -c
+  /bin/sh ../../auth.c Postponed Partial Failed Accepted ,  invalid user  %s %s%s%s
+  /bin/sh ../../src/exec_intercept.c unable to add event to queue server message too large: %zu unknown command= runcwd= runcwd
+  /bin/sh .symtab .text
+  /bin/sh /bin/ksh/bin/dash
+  /bin/sh /usr/sbin/nologin /bin/bash /usr/bin/nologin /usr/bin/false /usr/bin/true !q || q >= path /. /./
+  /bin/sh 1:daemon:/!
+  /bin/sh CRASHED! result:  basic_string::append <span style="%1"> font-family:monospace font-weight:bold; font-decoration:underline; background-color:%1; 2valueChanged(int)
+  /bin/sh Exec failed: %s Failed to call user notifier stream_socket_client__%s Unable to connect to %s (%s) Accept failed: %s wrapper_data wrapper_type stream_type
+  /bin/sh MESSAGE=execle() failed: %m /sys/kernel/security/ima ../src/core/ima-setup.c /etc/ima/ima-policy ../src/core/import-creds.c Failed to open %s: %m target_dir_fd >= 0 Failed to create %s/%s: %m
+  /bin/sh SHELL XDG_SEAT USER LOGNAME HOME Exit status of %s: %d Creating user session Can't login unknown user '%s'
+  /bin/sh SHELL=%s HOME HOME=%s PATH=%s %s=%s no error bad minute bad hour
+  /bin/sh _XSERVTrans
+  /bin/sh __param rx-0
+  /bin/sh aclexec_option: /bin/sh: %m execl /bin/sh: %m setsockopt SO_KEEPALIVE: %m unknown group: "%s" setgid(%s): %m setgroups(%s): %m unknown user: "%s" setuid(%s): %m
+  /bin/sh declare -x  export  SHELL USER LOGNAME /var/mail %s/%s MAIL
+  /bin/sh executing '%s' failed --verbose  --exit-on-error  IFUPDOWN_ IF_%s=%s parent-lock IFUPDOWN_%s=%s IFACE
+  /bin/sh exit 0 numsize < RETURN_LIMB_SIZE /dev/tty /tmp grouping_iterator.c it->remaining > 0 w+ Xprintf_buffer_flush.c
+  /bin/sh func %: %s not defined in %s *  is a shell keyword  a tracked alias for special   is an alias for %s
+  /bin/sh g-exec-error-quark Invalid source FDs argument (child_setup specified)  (using envp for search path)  (fd close requested)  (workdir specified)  ../../../glib/gspawn.c posix_spawn
+  /bin/sh pure postcore HOME=/ TERM=linux initcall_t __data_loc char[]  readonly unknown-block(%u,%u)
+  /bin/sh rw wb socket /dev/pty%c0 /dev/pty%c%x r+ close of slave pty failed: %s cannot redirect from `%s': %s
+  /bin/sh streq(path, _PATH_BSHELL) executable_fd >= 0 capget capset prctl Failed to drop CAP_SETUID: %m __unique_prefix__expr_85 RestrictAddressFamilies=
+  /bin/sh uid %s %s unable to cache gid %u unable to cache group %s gid %s %s unable to parse groups for %s %s: setting group-IDs for %s unable to parse gids for %s %s: user %s %sin group %s
+  /bin/zsh /usr/bin/zsh
+  /sbin/lsmod loaded_modules
+  /sbin/mount read
+  /usr/bin/ping /usr/bin/ping6 no change required for will transition to bluetooth gsm cdma timeout getting lease  (unmodified)
+  /usr/bin/python3 /usr/bin/blueman-applet POWERSHELL_TELEMETRY_OPTOUT=1 USER=alvlope XDG_SEAT=seat0 XDG_SESSION_TYPE=x11 DOTNET_CLI_TELEMETRY_OPTOUT=1 SSH_AGENT_PID=996 XDG_CACHE_HOME=/home/alvlope/.cache
+  /usr/bin/python3 applet.py load
+  /usr/bin/python3 eval "exec /usr/bin/python3 #!/usr/local/bin/python3#! /usr/local/bin/python3
+  /usr/bin/sleep /usr/bin/sleep
+  /usr/bin/ssh /usr/bin/ssh
+  /usr/bin/sudo /usr/bin/sudo
+  /usr/bin/zsh GDMSESSION=lightdm-xsession QT_ACCESSIBILITY=1 GPG_AGENT_INFO=/run/user/1000/gnupg/S.gpg-agent:0:1 XDG_VTNR=7 PWD=/home/alvlope XDG_DATA_DIRS=/usr/share/xfce4:/usr/local/share/:/usr/share/ /usr/bin/ssh-agent
+  /usr/bin/zsh GDMSESSION=lightdm-xsession QT_ACCESSIBILITY=1 XDG_VTNR=7 PWD=/home/alvlope XDG_DATA_DIRS=/usr/share/xfce4:/usr/local/share/:/usr/share/:/usr/share XDG_CONFIG_DIRS=/etc/xdg /usr/bin/grep
+  /usr/bin/zsh GDMSESSION=lightdm-xsession QT_ACCESSIBILITY=1 XDG_VTNR=7 PWD=/home/alvlope XDG_DATA_DIRS=/usr/share/xfce4:/usr/local/share/:/usr/share/:/usr/share XDG_CONFIG_DIRS=/etc/xdg /usr/bin/ip
+  /usr/bin/zsh SSH_AGENT_PID=996 SSH_AUTH_SOCK=/tmp/ssh-VnEhAspNstXO/agent.898 TERM=xterm-256color USER=alvlope WINDOWID=0 XAUTHORITY=/home/alvlope/.Xauthority XDG_CACHE_HOME=/home/alvlope/.cache XDG_CONFIG_DIRS=/etc/xdg
+  /usr/bin/zsh alvlope
+  /usr/bin/zsh emd
+  /usr/bin/zsh nt:/b!
+  /usr/bin/zsh root
+  /usr/bin/zsh temd-networa
+  /usr/bin/zsh ~
+  /usr/sbin/insmod min_successful
+  /usr/sbin/insmod pent t A
+  bash --login unable to read %s %s is not a regular file %s is world writable /usr/libexec/sudo/ /etc/ldap.conf /etc/ldap.secret def_runchroot now %s
+  bash .bin .btapp .btinstall .btkey .btsearch .btskin .bz2 .bzip2
+  bash ??host?? BASH_ENV HISTFILE POSIXLY_CORRECT POSIX_PEDANTIC \s-\v\$  >  ~/.bashrc
+  bash Bourne Again Shell Bourne Shell zsh Z Shell GtkApplicationImplWayland GtkApplicationImplDBus Unregistering client (o)
+  bash dash rksh zsh /bin/sh
+  bash env flatpak gjs pkexec python python2 python3 wine
+  curl at
+  curl curl document page
+  curl curl-io curl-timer Failed to propagate IO event. Failed to propagate timeout. glue curl-defer sym_curl_multi_cleanup easy
+  curl dd2 application/vnd.oma.dd2+xml application/vnd.fujixerox.ddd ddf image/vnd.ms-dds application/x-debian-package deploy dfac
+  curl double loop
+  curl dzeabkhasiancyrillic dzecyrillic dzhecyrillic earth ebopomofo ebreve ecandradeva ecandragujarati
+  curl eshortdeva eshortvowelsigndeva eshreversedloop eshsquatreversed esmallhiragana esmallkatakanahalfwidth estimated etarmenian
+  curl ezhreversed ezhtail fadeva fagurmukhi fahrenheit fathalowarabic fathatanarabic fbopomofo
+  curl image/vnd.zbrush.pcx pdb pde text/x-processing application/pdf pem pfa pfb
+  curl libcurl-based elements /usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstcurl.so 1.24.5 LGPL gst-plugins-bad GStreamer Bad Plugins (Debian) https://tracker.debian.org/pkg/gst-plugins-bad1.0 2024-06-20
+  curl loop
+  curl mdb application/x-msaccess mdi image/vnd.ms-modi text/mdx model/mesh meta4 application/metalink4+xml
+  curl sda sdc sdd sdkd sdkm application/sdp sdw application/x-sea
+  curl sym_curl_easy_header sym_curl_easy_strerror sym_curl_easy_setopt sym_curl_easy_perform sym_curl_easy_getinfo sym_curl_easy_cleanup sym_curl_easy_init curl_glue_make
+  firefox .mozilla/firefox-esr .thunderbird .mozilla-thunderbird .mozilla/seamonkey .pki/nssdb
+  firefox /user/hand/left /user/hand/right OpenVR Tracker VR_OpenVR_Haptics controller_type binding_url vector2 vector1
+  firefox MPRISServiceHandler=%p, %s is not supported
+  firefox gpu_flush aa_state fb_state hyperz_state ztop_state dsa_state blend_color_state pvs_flush
+  firefox iceweasel seamonkey iceape
+  firefox ient p!
+  firefox libsecret ContentSignatureVerifier RootCertModuleName all:temporary-certificates production non-mozilla
+  firefox mozilla netscape opera konqueror :mime:
+  firefox mozilla opera DEFAULT_BROWSER KDE  exec GNOME SNAP OpenFile
+  firefox mozilla opera DEFAULT_BROWSER KDE  exec GNOME flatpak-info SNAP
+  firefox msedge max_virtual_slots slots_per_card atomic lock_login init_sloppy user_pin_unblock_style set_pin_in_unlogged_session
+  firefox resource:///modules/UrlbarResult.sys.mjs
+  firefox skip-thunderbird skip-seamonkey
+  firefox ysym
+  firefox-esr -contentproc -childID 1 -isForBrowser -prefsLen 25849 -prefMapSize 235973
+  firefox-esr -contentproc -childID 10 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 11 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 12 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 13 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 14 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 2 -isForBrowser -prefsLen 31064 -prefMapSize 235973
+  firefox-esr -contentproc -childID 3 -isForBrowser -prefsLen 31064 -prefMapSize 235973
+  firefox-esr -contentproc -childID 8 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -childID 9 -isForBrowser -prefsLen 28259 -prefMapSize 235973
+  firefox-esr -contentproc -parentBuildID 20240703222632 -prefsLen 25708 -prefMapSize 235973 -appDir
+  firefox-esr 115.13.0 20240703222632 ReadAheadLib MOZ_RUN_GTEST .gtest G_SLICE always-malloc XRE_GetBootstrap
+  firefox-esr Firefox-esr Q
+  firefox-esr LD_PRELOAD=libmozsandbox.so LOGNAME=alvlope MOZ_APP_SILENT_START= MOZ_ASSUME_USER_NS=1 MOZ_CRASHREPORTER_DATA_DIRECTORY=/home/alvlope/.mozilla/firefox/Crash Reports
+
+[5] HISTORIAL DE COMANDOS EN CONSOLA (BASH / SHELL)
+--------------------------------------------------------------------------------
+  cat $< >$@
+  cat /dev/null $XRESOURCES | xrdb -merge -
+  cat /proc/scsi/sg/debug 1>&2
+  cat <<EOF
+  cat face
+  cat with tears of joy
+  cat with wry smile
+  cd / && run-parts --report /etc/cron.hourly
+  cd LiME
+  cd LiME/src
+  cd [-L|[-P [-e]] [-@]] [dir]
+  cd src
+  firefox browser
+  firefox browserU
+  firefox cache
+  firefox cache;
+  firefox clear cache
+  firefox clear cache<
+  firefox clear cookies
+  firefox clear cookies=
+  firefox clear history
+  firefox clear history>
+  firefox cookie
+  firefox cookie?
+  firefox cookies
+  firefox cookies@
+  firefox crashingI
+  firefox delete cookies
+  firefox delete cookiesA
+  firefox delete history
+  firefox delete historyB
+  firefox downloadV
+  firefox esr
+  firefox for mac
+  firefox for macW
+  firefox for windows
+  firefox for windowsX
+  firefox free download
+  firefox free downloadY
+  firefox history
+  firefox historyC
+  firefox install
+  firefox installZ
+  firefox installer
+  firefox installer[
+  firefox keeps crashing
+  firefox keeps crashingJ
+  firefox latest version
+  firefox latest version\
+  firefox mac
+  firefox mac]
+  firefox not loading pages
+  firefox not loading pagesD
+  firefox not responding
+  firefox not respondingK
+  firefox not working
+  firefox not workingL
+  firefox quantum
+  firefox quantum^
+  firefox refresh
+  firefox refreshM
+  firefox slow
+  firefox slowN
+  firefox update
+  firefox update_
+  firefox version
+  firefox version`
+  firefox windows
+  firefox windowsa
+  grep --color=auto
+  grep -P uses PCRE2 %s
+  insmod %s %s
+  ip --color=auto
+  ip -4 addr flush dev %iface%
+  ip -4 addr flush dev %iface% 2>/dev/null || true
+  ip -6 addr add %address%[[/%netmask%]] [[scope %scope%]] dev %iface% [[preferred_lft %preferred-lifetime%]]
+  ip -6 addr add %address%[[/%netmask%]] [[scope %scope%]] dev %iface% [[preferred_lft %preferred-lifetime%]] nodad
+  ip -6 addr del %address%[[/%netmask%]] [[scope %scope%]] dev %iface%
+  ip -6 addr flush dev %iface%
+  ip -6 addr flush dev %iface% 2>/dev/null || true
+  ip -6 addr flush dev %iface% scope global
+  ip -6 route flush dev %iface%
+  ip -6 tunnel del %iface%
+  ip < ilimit
+  ip addr add %address%/%netmask% dev %iface% [[peer %dstaddr%]]
+  ip addr add 2002:%hexaddress%::1/16 dev %iface% [[preferred_lft %preferred-lifetime%]]
+  ip addr flush dev %iface% mngtmpaddr
+  ip conf
+  ip config received
+  ip link set %iface% name %newname%
+  ip link set %iface% type can bitrate %bitrate%
+  ip link set %iface% up
+  ip link set %iface% up [[mtu %mtu%]]
+  ip link set dev %iface% [[address %hwaddress%]] up
+  ip link set dev %iface% [[mtu %mtu%]] [[address %hwaddress%]] up
+  ip link set dev %iface% down 2>/dev/null || true
+  ip link set dev %iface% up
+  ip link set dev %iface% up 2>/dev/null || true
+  ip method unsupported by modem
+  ip of a A
+
+[6] ACTIVIDAD DE RED E IPS LOCALES/REMOTAS DETECTADAS
+--------------------------------------------------------------------------------
+  "www.example.com;*.example.net; 192.168.0.1"
+  # net 192.168.0.1
+  # net 192.168.1.123
+  #"Kyocera MFP Scanner" = http://192.168.1.102:9095/eSCL
+  #ip    = 192.168.0.0/24 ; blacklist the whole subnet
+  #ip    = 192.168.0.1    ; blacklist by address
+  #net 192.168.1.17 0x4067
+  #net 192.168.1.2 0x4041
+  -desc = Example: .mozilla.org, .net.nz, 192.168.1.0/24
+  172.16.0.0/12z
+  192.168.0.0/16z
+  192.168.0.1
+  rty name="label">smb://gnome.org, ssh://192.168.0.1, ftp://[2001:db8::1]</property><propert
+  set this as far as needed, e.g., http://192.168.1.1:8080
+
+[7] ARTEFACTOS DE NAVEGACIÓN WEB (URLS EN MEMORIA)
+--------------------------------------------------------------------------------
+  http://0pointer.de/blog/projects/being-smart.html
+  http://0pointer.de/lennart/projects/libasyncns/
+  http://12factor.net/
+  http://RootCA.twca.com.tw/TWCARCA/cyber_root_revoke_2022.crl0
+  http://RootCA.twca.com.tw/TWCARCA/cyber_rootg3_revoke_2026.crl0
+  http://RootCA.twca.com.tw/TWCARCA/global_revoke_4096.crl0
+  http://RootCA.twca.com.tw/TWCARCA/revoke_2048.crl0
+  http://a9.com/-/spec/opens
+  http://a9.com/-/spec/opensearch/1.0/
+  http://a9.com/-/spec/opensearch/1.0/";
+  http://a9.com/-/spec/opensearch/1.1/
+  http://a9.com/-/spec/opensearch/1.1/";
+  http://a9.com/-/spec/opensearchdescription/1.0/
+  http://a9.com/-/spec/opensearchdescription/1.0/",
+  http://a9.com/-/spec/opensearchdescription/1.1/
+  http://a9.com/-/spec/opensearchdescription/1.1/",
+  http://aa-project.sourceforge.net/aalib/
+  http://addons-server.readthedocs.io/en/latest/topics/api/addons.html#addon-detail-platform
+  http://addons-server.readthedocs.io/en/latest/topics/api/addons.html#language-tools
+  http://addons.allizom.org/ca/crl.pem0N
+  http://adserver.cxad.cxense.com/adserver/search",
+  http://adserver.sandbox.cxad.cxense.com/adserver/search",
+  http://aia.swisssign.ch/air-aeff374d-0f7a-4c55-a034-1440290cfa320
+  http://aia1.netlock.hu/index.cgi?ca=gold04
+  http://aia2.netlock.hu/index.cgi?ca=gold04
+  http://aia3.netlock.hu/index.cgi?ca=gold0
+  http://allowlisted.example.com
+  http://androidxref.com/4.0.4/xref/system/core/adb/OVERVIEW.TXT
+  http://androidxref.com/4.0.4/xref/system/core/adb/SERVICES.TXT
+  http://as6edriver.sourceforge.net
+  http://aspell.net/
+  http://ata.wiki.kernel.org
+  http://autobahn.ws/python
+  http://bitmath.org/code/mtdev/
+  http://blog.cdleary.com/2012/01/string-representation-in-spidermonkey/#ropes
+  http://blt.sourceforge.net/
+  http://br-root-ca1-2020.ocsp.d-trust.net
+  http://bugs.icu-project.org/trac/ticket/13592:
+  http://bugs.xfce.org/
+  http://bugzil.la/575675
+  http://burtleburtle.net/bob/rand/isaac.html>
+  http://c.pki.goog/r/gsr4.crl0
+  http://c.pki.goog/r/r1.crl0
+  http://c.pki.goog/r/r3.crl0
+  http://c.pki.goog/r/r4.crl0
+  http://c.pki.goog/we1/Wr0DAOBSAJ0.crl0
+  http://c.pki.goog/we2/64OUIVzpZV4.crl0
+  http://c.pki.goog/we2/Gt0Gl6QoGAU.crl0
+  http://c.pki.goog/we2/yK5n
+  http://c.pki.goog/we2/yK5n*$"
+  http://c.pki.goog/we2/yK5nPhtHKQs.crl0
+  http://caca.zoy.org/wiki/libcaca
+  http://cacert.actalis.it/certs/actalis-autroot01
+  http://cacert.actalis.it/certs/tls-root-ecc-202509
+  http://cacert.actalis.it/certs/tls-root-rsa-202509
+  http://cacerts.digicert.cn/DigiCertGlobalRootG2.crt0@
+  http://cacerts.digicert.cn/DigiCertGlobalRootG3.crt0@
+  http://cacerts.digicert.cn/DigiCertTLSECCP384RootG5.crt0D
+  http://cacerts.digicert.cn/DigiCertTLSRSA4096RootG5.crt0D
+  http://cacerts.digicert.com/DigiCertAssuredIDRootG2.crt0E
+  http://cacerts.digicert.com/DigiCertAssuredIDRootG3.crt0E
+  http://cacerts.digicert.com/DigiCertGlobalG3TLSECCSHA3842020CA1-2.crt0
+  http://cacerts.digicert.com/DigiCertGlobalRootG2.crt0B
+  http://cacerts.digicert.com/DigiCertGlobalRootG2.crt0{
+  http://cacerts.digicert.com/DigiCertGlobalRootG3.crt0B
+  http://cacerts.digicert.com/DigiCertGlobalRootG3.crt0{
+  http://cacerts.digicert.com/DigiCertTLSECCP384RootG5.crt0F
+  http://cacerts.digicert.com/DigiCertTLSECCP384RootG6.crt0F
+  http://cacerts.digicert.com/DigiCertTLSRSA4096RootG5.crt0F
+  http://caissuers.microsoft.com/pkiops/certs/Microsoft%20ECC%20Root%20Certificate%20Authority%202017.crt0-
+  http://caissuers.microsoft.com/pkiops/certs/Microsoft%20RSA%20Root%20Certificate%20Authority%202017.crt0-
+  http://caissuers.microsoft.com/pkiops/certs/Microsoft%20TLS%20ECC%20Root%20G2%20-%20xsign.crt0-
+  http://caissuers.microsoft.com/pkiops/certs/Microsoft%20TLS%20RSA%20Root%20G2%20-%20xsign.crt0-
+  http://carnal0wnage.attackresearch.com/2012/10/group-policy-preferences-and-getting.html
+  http://casper.beckman.uiuc.edu/~c-tsai4
+  http://caspian.dotconf.net/menu/Software/SendEmail/
+  http://cbloomrants.blogspot.com/2008/12/12-08-08-dxtc-summary.html
+  http://cdn-templates.cxpublic.com/",
+  http://cdn.cxpublic.com/",
+  http://cdn.d-trust-cloudcrl.net/crl/d-trust_root_class_3_ca_2_2009.crl0
+  http://cdp.disig.sk/rootcar2/cert/rootcar2.crt0>
+  http://cdp.disig.sk/rootcar2/crl/rootcar2.crl0
+  http://cdp.disig.sk/rootcar3/cert/rootcar3.crt0
+  http://cdp.disig.sk/rootcar3/crl/rootcar3.crl0
+  http://cdp.elektronicznypodpis.pl/root_ca2.crl0
+  http://cdp.elektronicznypodpis.pl/root_ca2.crt0!
+  http://cdp.elektronicznypodpis.pl/root_ca3_tls.crl0
+  http://cdp.elektronicznypodpis.pl/root_ca3_tls.crt0!
+  http://cdp1.disig.sk/rootcar2/crl/rootcar2.crl04
+  http://cdp1.pca.dfn.de/global-root-g2-ca/pub/cacert/cacert.crt0J
+  http://cdp1.pca.dfn.de/global-root-g2-ca/pub/crl/cacrl.crl0@
+  http://cdp2.disig.sk/rootcar2/crl/rootcar2.crl09
+  http://cdp2.pca.dfn.de/global-root-g2-ca/pub/cacert/cacert.crt0
+  http://cdp2.pca.dfn.de/global-root-g2-ca/pub/crl/cacrl.crl0
+  http://ceph.com/
+  http://cert.ssl.com/ETugra-EVTLS-T-ECC-R1.cer0
+  http://cert.ssl.com/ETugra-EVTLS-T-RSA-R1.cer0
+  http://cert.ssl.com/ETugra-TLS-T-E2.cer0
+  http://cert.ssl.com/ETugra-TLS-T-ECC-R1.cer0?
+  http://cert.ssl.com/ETugra-TLS-T-R2.cer0
+

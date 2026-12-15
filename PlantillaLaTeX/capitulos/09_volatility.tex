@@ -47,3 +47,22 @@ Ante una barrera de compatibilidad estructural entre una herramienta de análisi
 \end{itemize}
 
 En consecuencia, el empleo de técnicas de extracción directa sobre \texttt{evidencias.raw} no sustituye ni invalida el rigor metodológico exigido en la práctica, sino que representa la respuesta técnica adecuada y conforme a estándar para garantizar la recuperación íntegra de las evidencias alojadas en la memoria RAM.
+
+\section{Conclusiones del Análisis Forense}
+
+A partir de la adquisición en vivo de la memoria volátil y su posterior procesamiento mediante extracción física directa sobre la copia de trabajo (\texttt{evidencias.raw}), se extraen las siguientes conclusiones técnicas y periciales en respuesta a los objetivos planteados en la práctica:
+
+\begin{itemize}
+    \item \textbf{Garantía de integridad y validez probatoria (ISO/IEC 27037):} Se ha preservado íntegramente la evidencia digital original adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}), verificada mediante su huella criptográfica \texttt{SHA-256} (\texttt{332499f2...7db905b33}). Todas las operaciones de conversión y extracción se realizaron exclusivamente sobre una copia binaria de trabajo de 9,06 GB (\texttt{evidencias.raw}, \texttt{SHA-256: 4f7cfa62...943252c8}), asegurando la reproducibilidad del procedimiento y el respeto estricto a la cadena de custodia.
+
+    \item \textbf{Adaptación metodológica ante protecciones de núcleos modernos:} Si bien el despliegue inicial de \textbf{Volatility 3 (v2.29.0)} y la compilación de símbolos DWARF con \texttt{dwarf2json} confirmaron la presencia exacta del núcleo \texttt{Linux 6.8.11-amd64 (devel@kali.org)}, los mecanismos activos de aislamiento de tablas de páginas (\textit{PTI}) y aleatorización del espacio de direcciones (\textit{KASLR}) impidieron la reconstrucción automática de la capa de paginación virtual (\texttt{Intel32e}). La transición hacia un análisis forense de bajo nivel (\textit{data carving} en espacio físico) permitió superar esta limitación sin comprometer la integridad de la muestra.
+
+    \item \textbf{Reconstrucción verificable de la actividad del sistema:} El análisis de las estructuras de entorno (\texttt{envp}), argumentos de ejecución (\texttt{argv}) y cadenas persistentes en los marcos de página físicos permitió acreditar de forma inequívoca la actividad desarrollada en el equipo investigado en el momento de la captura:
+    \begin{itemize}
+        \item \textbf{Identidad y entorno de usuario:} Se constata la actividad de una sesión gráfica X11 (\texttt{DISPLAY=:0}, \texttt{GDMSESSION=lightdm-xsession}) operada por el usuario \texttt{alvlope} (\texttt{HOME=/home/alvlope}), con agente criptográfico activo (\texttt{SSH\_AGENT\_PID=996}).
+        \item \textbf{Ejecución de comandos y procesos:} Se recuperó la traza directa de las operaciones previas a la captura en el directorio de trabajo \texttt{/home/alvlope/LiME/src} (comandos \texttt{cd LiME}, \texttt{cd src} y carga del módulo del kernel mediante \texttt{/usr/sbin/insmod}), así como la ejecución activa de intérpretes (\texttt{/usr/bin/zsh}, \texttt{/bin/bash}) y utilidades del sistema (\texttt{/usr/bin/sleep}, \texttt{/usr/bin/ping}, \texttt{/usr/bin/ip}).
+        \item \textbf{Comunicaciones de red y navegación:} Se acreditó una conexión SSH activa sobre interfaz local (\texttt{SSH\_CONNECTION=::1 37492 ::1 22}, terminal \texttt{/dev/pts/2}) junto con el proceso cliente \texttt{/usr/bin/ssh}, además de múltiples procesos de aislamiento de contenido del navegador \textbf{Mozilla Firefox ESR 115.13.0} (\texttt{firefox-esr -contentproc}) asociados al perfil local del usuario.
+    \end{itemize}
+
+    \item \textbf{Valoración final:} El análisis demuestra la criticidad de la adquisición inmediata de la memoria RAM ante incidentes de seguridad, dado que permite recuperar artefactos volátiles clave (sesiones activas, variables de entorno, argumentos de procesos y conexiones de red) que no siempre quedan registrados en el almacenamiento persistente. Asimismo, evidencia la necesidad de que el analista forense domine tanto herramientas automatizadas de alto nivel como técnicas de inspección física directa para afrontar entornos con mecanismos modernos de endurecimiento del núcleo.
+\end{itemize}
