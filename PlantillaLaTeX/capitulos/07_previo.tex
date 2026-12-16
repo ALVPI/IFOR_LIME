@@ -44,16 +44,16 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
 
 \newpage
 
-\subsection{Desglose Detallado de Incidencias y Soluciones}
+\subsection{Desglose detallado de incidencias y soluciones en la configuración de la máquina virtual}
 
-\subsubsection{1. Dimensionamiento de Recursos y Soporte Passthrough en el host}
+\subsubsection{Dimensionamiento de recursos y soporte \textit{passthrough} en el \textit{host}}
 \begin{itemize}
     \item \textbf{Problema:} determinar la memoria RAM óptima yverificar la disponibilidad de \textit{passthrough} de \textit{hardware}.
     \item \textbf{Por qué ocurre:} asignar más de 8 GB deja sin margen a macOS, provocando paginación en disco (\textit{swap}) y congelaciones. Asimismo, aunque el procesador Intel Core i9 soporta VT-d (\texttt{AppleVTD}), VirtualBox en macOS \textbf{no} soporta\textit{ PCIe/GPU Passthrough} (limitado a hosts Linux), permitiendo únicamente USB Passthrough.
     \item \textbf{Solución aplicada:} asignarle \textbf{6 GB (6144 MB)} de RAM, 6 núcleos de CPU, 128 MB de memoria de vídeo y activación del controlador \textbf{USB 3.0 (xHCI)}. Llego a esta conclusión tras verificar el \textit{Oracle VM VirtualBox Extension Pack}.
 \end{itemize}
 
-\subsection{2. Pantalla Negra, Pérdida de Refresco y Error \texttt{vmwgfx}}
+\subsection{Pantalla negra, pérdida de refresco y error \texttt{vmwgfx}}
 \begin{itemize}
     \item \textbf{Problema:} la ventana de la máquina virtual se quedaba completamente en negro tras lanzar algún comando, cambiar de escritorio en macOS (\textit{Mission Control}) o reiniciar, mostrando el error \texttt{[drm] *ERROR* \textit{vmwgfx seems to be running on an unsupported hypervisor}}.
     \item \textbf{Por qué ocurre:} al cambiar de espacio de escritorio en macOS, el \textit{framebuffer} de VirtualBox pierde el evento de redibujado. Además, la aceleración 3D y el controlador \texttt{VMSVGA} entran en conflicto con el hipervisor sobre macOS al cargar kernels recientes.
@@ -65,7 +65,7 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
     \end{enumerate}
 \end{itemize}
 
-\subsubsection{3. Congelación del Sistema durante \texttt{apt upgrade} y Diálogos de \texttt{libc6}}
+\subsubsection{Congelación del sistema durante \texttt{apt upgrade} y diálogos de \texttt{libc6}}
 \begin{itemize}
     \item \textbf{Problema:} la máquina virtual se congelaba al intentar actualizar más de 2200 paquetes simultáneamente.
     \item \textbf{Por qué ocurre:} la descompresión paralela de paquetes pesados agotaba la RAM asignada (sin partición \textit{swap} configurada) y saturaba la CPU virtual mientras el escritorio Xfce consumía recursos gráficos. Además, el reinicio automático de servicios durante la actualización de \texttt{libc6} podía interrumpir la sesión gráfica.
@@ -82,7 +82,7 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
     \end{enumerate}
 \end{itemize}
 
-\subsection{4. Desfase de Cabeceras del Kernel, Error \texttt{run-parts} y Compilación de LiME}
+\subsection{desfase de cabeceras del \textit{kernel}, error \texttt{run-parts} y compilación de LiME}
 \begin{itemize}
     \item \textbf{Problema:} al compilar LiME con \texttt{make}, fallaba con \texttt{/lib/modules/6.8.11-amd64/build: No such file or directory}. Al intentar instalar \texttt{linux-headers}, el paquete \texttt{6.8.11} ya no existía en los repositorios y la instalación del kernel \texttt{7.2.15} fallaba con \texttt{run-parts: missing operand}.
     \item \textbf{Por qué ocurre:} Kali Linux es una distribución \textit{rolling release} que elimina las cabeceras de kernels antiguos de sus espejos principales. Por otro lado, el script de post-instalación del nuevo kernel \texttt{7.2.15} requería versiones actualizadas de \texttt{initramfs-tools} y \texttt{debianutils} para ejecutar \texttt{run-parts} correctamente.

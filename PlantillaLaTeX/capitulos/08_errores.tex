@@ -1,4 +1,4 @@
-\chapter{Errores y Resolución de Incidencias}
+\chapter{Errores y resolución de incidencias}
 
 \section{Problema del llenado del disco.}
 Durante la fase de volcado de la memoria RAM empleando la herramienta  \textbf{LiME} se produjo el error crítico \texttt{No space left on device} al intentar registrar la firma criptográfica SHA-256 del volcado generado (\texttt{analisisRam.lime}). Desde el punto de vista de la arquitectura de sistemas y la adquisición forense, este fenómeno responde la correspondencia 1 a 1 entre la RAM de la VM y su tamaño de disco.\\ 
@@ -11,7 +11,7 @@ La máquina virtual contaba con 24 GB de espacio de disco y 6GB de RAM, el probl
     \label{fig:agotamiento-disco}
 \end{figure}
 
-\subsection{Procedimiento de Resolución en Caliente y Traslado a Carpeta Compartida}
+\subsection{Procedimiento de resolución en caliente y traslado a carpeta compartida}
 Para poder resolver este problema, la solución que he tomado es crear una carpeta compartida para poder usar el disco duro de mi máquina como disco externo para la máquina virtual para poder preservar así la información y poder mantener una cadena de custodia válida para el volcado. Para esto hemos empleado los siguientes comandos.\\
     \begin{verbatim}
 sudo mkdir -p /mnt/mac
@@ -58,7 +58,7 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	Mi máquina tiene 6GiB de memoria RAM, esto supone miles de millones de bits que Volatility tiene que interpretar al lanzarle el análisis. En concreto al invocar los complementos de análisis (\texttt{linux.pslist}), el motor automático de reconocimiento \texttt{automagic} devolvió el error \texttt{Unsatisfied requirement: kernel.symbol\_table\_name}.\\
 	Esto ocurre porque en Linux, a diferencia de los sistemas con un OS Windows, no tiene se descargan los símbolos de de depuración de unos servidores centrales, sino que son únicos de cada versión del \textit{ kenel} y  cada estructura interna  (\texttt{task\_struct}, tablas de descriptores, \ldots). \\
 	Traducido a un lenguaje más mundano, estos símbolos de depuración no son ni más ni menos que  un archivo de referencia que funciona como un mapa o diccionario entre el código legible por humanos y los bytes crudos que el procesador maneja en la memoria. Sin este traductor, la aplicaicón no sabe cómo  leer la memoria RAM de la máquina virtual.\\
-	El intento de solución para este error fue recuperar de manera manual el paquete de depuración correspondiente a la versión del kernel de mi distribución de linux desde un repositorio \texttt{old.kali.org} (de \textit{old realeases}), para extraer el binario  y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).\\
+	El intento de solución para este error fue recuperar de manera manual el paquete de depuración correspondiente a la versión del kernel de mi distribución de linux desde un repositorio \texttt{old.kali.org} (de \textit{old realeases}), \\ para extraer el binario  y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).\\
 	Una vez tenemos esto, empleo la herramienta  \texttt{dwarf2json} para traducir esta información de deputación en código DWARF (formato estándar para la depuración de código en Linux) a un JSON compirmido  en ISF (\textit{Intermediate Symbol Format},  interpertable para Volatility (la versión 3 requiere el formato  kali-6.8.11-amd64.json.xz) para poder validar su integridad y coincidencia con el \textit{banner} mediante un \textit{plugin} \textit{isfinfo}.
 	\textbf{Actuación realizada:}
 
@@ -74,11 +74,11 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	Para poder realizar el análisis, se ha decidido hacer una copia del volcado en  formato binario plano (\texttt{evidencias.raw}, de 9,06 GB de tamaño). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.\\
 	Su posterior análisis, se ralizará con un script de Python que \textit{parseará} y procesará el fichero en binario para poder sacar las conclusiones que se expondrán más adelante en este informe.
 	
-\section{Justificación Metodológica de la Transición a Análisis Físico Directo (RAW) bajo ISO/IEC 27037}
+\section{Justificación metodológica de la transición a (RAW) bajo ISO/IEC 27037}
 
 Este cambio de formato, se ha podidio realizar por lo especificado en la  norma internacional \textbf{UNE-EN ISO/IEC 27037} (\textit{Tecnología de la información. Técnicas de seguridad. Directrices para la identificación, recogida, adquisición y preservación de evidencias digitales}). 
 
-\subsection{Conformidad con los Principios de la Norma ISO/IEC 27037}
+\subsection{Conformidad con los principios de la norma ISO/IEC 27037}
 Ante una barrera de compatibilidad estructural entre una herramienta de análisis automático y un sistema operativo moderno, la norma \textbf{ISO/IEC 27037} avala la adaptación de las técnicas de análisis siempre que se garanticen los siguientes principios fundamentales:
 
 \begin{itemize}
