@@ -20,13 +20,12 @@ sudo mount -t vboxsf EvidenciasMac /mnt/mac
 sudo mv /home/alvlope/Desktop/Evidencias/analisisRam.lime /mnt/mac/
     \end{verbatim}
     Al cruzar fronteras de sistemas de archivos distintos, la operación \texttt{mv} ejecutó una copia secuencial completa seguida de la liberación de los inodos originales en \texttt{/dev/sda1}, recuperando inmediatamente los $8,2\text{ GiB}$ libres en Kali Linux mientras el archivo permanecía accesible en \texttt{/mnt/mac/analisisRam.lime} para su posterior análisis con Volatility 3.
-    \item \textbf{Descarga del módulo del kernel y verificación de cadena de custodia:} Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante \texttt{sudo rmmod lime}, se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
+     \textbf{Descarga del módulo del kernel y verificación de cadena de custodia:} Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante \texttt{sudo rmmod lime}, se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
     \begin{verbatim}
 mkdir -p ~/evidencias_forenses
 sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidencia.txt
     \end{verbatim}
     La coincidencia exacta con el hash calculado antes del traslado (\texttt{332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b3}) validó la integridad forense del volcado.
-\end{enumerate}
 
 \begin{figure}[H]
     \centering
