@@ -17,9 +17,10 @@
 \hrule
 \vspace{0.5cm}
 
-\section{Resumen Ejecutivo}
-Durante la puesta a punto de una máquina virtual de Kali Linux en VirtualBox sobre un equipo MacBook Pro con procesador Intel Core i9 (16 GB de RAM) para realizar adquisición de memoria volátil mediante \textbf{LiME} (\textit{Linux Memory Extractor}), se presentaron múltiples incidencias relacionadas con la gestión de recursos gráficos, la caducidad de claves criptográficas de repositorios, la desincronización de versiones del kernel Linux y la saturación de memoria durante actualizaciones masivas.
-
+\section{Resumen de la máquina \textit{host} sobre la que he hecho el análisis}
+La máquina virtual de Kali Linux, virtualizada empleando la herramienta VirtualBox se ha lanzado sobre  un  MacBook Pro. \\
+Durante la ejecución del volcado con  \textbf{LiME} (\textit{Linux Memory Extractor}), se presentaron múltiples incidencias relacionadas con la gestión de recursos gráficos, la caducidad de claves criptográficas de repositorios, la incompatibilidad de las  versiones del kernel Linux y el llenado completo del disco por culpa del volcado de memoria.\\
+En la siguiente tabla se explicarán los problemas más en detalle así como su solución.
 \vspace{0.2cm}
 \begin{table}[h!]
 \centering
@@ -29,14 +30,9 @@ Durante la puesta a punto de una máquina virtual de Kali Linux en VirtualBox so
 \rowcolor{lightbg}
 Incidencia & Causa Técnica Principal & Resolución Aplicada \\
 \midrule
-Dimensionamiento y soporte Passthrough & Riesgo de saturación de memoria \textit{swap} en macOS y ausencia de soporte PCIe/GPU Passthrough en VirtualBox para macOS. & Asignación de 4--6 GB de RAM, 2--4 núcleos CPU, 128 MB de vídeo y uso de USB 3.0 (xHCI) con Extension Pack. \\
+Dimensionamiento y soporte \textit{Passthroug}h & Riesgo de saturación de memoria \textit{swap} en macOS y ausencia de soporte PCIe/GPU Passthrough en VirtualBox para macOS. Causando el bloqueo de la VM. & Asignación de 6 GB de RAM, 6 núcleos CPU, 128 MB de vídeo y uso de USB 3.0 (xHCI) con Extension Pack. \\
 \addlinespace
-Pantallazo negro y fallo \texttt{vmwgfx} & Conflicto del controlador gráfico \texttt{VMSVGA} y aceleración 3D con el \textit{framebuffer} de macOS al cambiar de escritorio o kernel. & Desactivación de aceleración 3D, cambio de controlador a \texttt{VBoxVGA}, refresco vía \texttt{tty} y desactivación de ahorro DPMS. \\
-\addlinespace
-Fallo de arranque de interfaz gráfica (GUI) & Detención del gestor de pantalla \texttt{lightdm} y paquetes interrumpidos tras actualización parcial. & Reconfiguración mediante \texttt{dpkg --configure -a}, reinstalación de \texttt{kali-desktop-xfce} y reinicio limpio. \\
-\addlinespace
-Pérdida de conectividad de red & Interfaz \texttt{eth0} desactivada tras cambio de kernel o restauración de instantánea (\textit{snapshot}). & Reconexión del adaptador NAT en VirtualBox, activación con \texttt{ip link set eth0 up} y renovación DHCP (\texttt{dhclient}). \\
-\addlinespace
+Pantallazo negro y fallo(\texttt{vmwgfx}) & Conflicto del controlador gráfico \texttt{VMSVGA} y aceleración 3D con el \textit{framebuffer} de macOS al cambiar de escritorio o kernel. & Desactivación de aceleración 3D, cambio de controlador a \texttt{VBoxVGA}, refresco vía \texttt{tty} y desactivación de ahorro DPMS. \\
 Error GPG \texttt{NO\_PUBKEY} en \texttt{apt update} & Anillo de claves criptográficas de Kali caducado en la imagen base restaurada. & Descarga directa de \texttt{archive-keyring.gpg} desde el servidor oficial de Kali. \\
 \addlinespace
 Bloqueo de VM en \texttt{apt upgrade} & Agotamiento de RAM y contención de CPU al descomprimir más de 2200 paquetes con el escritorio gráfico activo. & Creación de archivo \textit{swap} de 2 GB, ejecución en consola \texttt{tty2} y limitación a instalación selectiva de paquetes. \\
@@ -48,19 +44,19 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
 
 \newpage
 
-\section{Desglose Detallado de Incidencias y Soluciones}
+\subsection{Desglose Detallado de Incidencias y Soluciones}
 
-\subsection{1. Dimensionamiento de Recursos y Soporte Passthrough en MacBook i9}
+\subsubsection{1. Dimensionamiento de Recursos y Soporte Passthrough en el host}
 \begin{itemize}
-    \item \textbf{Problema:} Necesidad de determinar la memoria RAM óptima en un host de 16 GB y verificar la disponibilidad de \textit{passthrough} de hardware.
-    \item \textbf{Por qué ocurre:} Asignar más de 8 GB deja sin margen a macOS, provocando paginación en disco (\textit{swap}) y congelaciones. Asimismo, aunque el procesador Intel Core i9 soporta VT-d (\texttt{AppleVTD}), VirtualBox en macOS no soporta PCIe/GPU Passthrough (limitado a hosts Linux), permitiendo únicamente USB Passthrough.
-    \item \textbf{Solución aplicada:} Configuración de \textbf{4 GB (4096 MB)} a \textbf{6 GB (6144 MB)} de RAM, 2--4 núcleos de CPU en zona verde, 128 MB de memoria de vídeo y activación del controlador \textbf{USB 3.0 (xHCI)} tras verificar el \textit{Oracle VM VirtualBox Extension Pack}.
+    \item \textbf{Problema:} determinar la memoria RAM óptima yverificar la disponibilidad de \textit{passthrough} de \textit{hardware}.
+    \item \textbf{Por qué ocurre:} asignar más de 8 GB deja sin margen a macOS, provocando paginación en disco (\textit{swap}) y congelaciones. Asimismo, aunque el procesador Intel Core i9 soporta VT-d (\texttt{AppleVTD}), VirtualBox en macOS \textbf{no} soporta\textit{ PCIe/GPU Passthrough} (limitado a hosts Linux), permitiendo únicamente USB Passthrough.
+    \item \textbf{Solución aplicada:} asignarle \textbf{6 GB (6144 MB)} de RAM, 6 núcleos de CPU, 128 MB de memoria de vídeo y activación del controlador \textbf{USB 3.0 (xHCI)}. Llego a esta conclusión tras verificar el \textit{Oracle VM VirtualBox Extension Pack}.
 \end{itemize}
 
 \subsection{2. Pantalla Negra, Pérdida de Refresco y Error \texttt{vmwgfx}}
 \begin{itemize}
-    \item \textbf{Problema:} La ventana de la máquina virtual se quedaba completamente en negro tras modificar recursos, cambiar de escritorio en macOS (\textit{Mission Control}) o reiniciar, mostrando el error \texttt{[drm] *ERROR* vmwgfx seems to be running on an unsupported hypervisor}.
-    \item \textbf{Por qué ocurre:} Al cambiar de espacio de escritorio en macOS, el \textit{framebuffer} de VirtualBox pierde el evento de redibujado. Además, la aceleración 3D y el controlador \texttt{VMSVGA} entran en conflicto con el hipervisor sobre macOS al cargar kernels recientes.
+    \item \textbf{Problema:} la ventana de la máquina virtual se quedaba completamente en negro tras lanzar algún comando, cambiar de escritorio en macOS (\textit{Mission Control}) o reiniciar, mostrando el error \texttt{[drm] *ERROR* \textit{vmwgfx seems to be running on an unsupported hypervisor}}.
+    \item \textbf{Por qué ocurre:} al cambiar de espacio de escritorio en macOS, el \textit{framebuffer} de VirtualBox pierde el evento de redibujado. Además, la aceleración 3D y el controlador \texttt{VMSVGA} entran en conflicto con el hipervisor sobre macOS al cargar kernels recientes.
     \item \textbf{Solución aplicada:}
     \begin{enumerate}
         \item Desactivación de la opción \textbf{Habilitar aceleración 3D} y cambio del controlador gráfico a \textbf{VBoxVGA} en la configuración de pantalla.
@@ -69,46 +65,26 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
     \end{enumerate}
 \end{itemize}
 
-\subsection{3. Fallo de Arranque del Entorno Gráfico (Caída en \texttt{tty1})}
+\subsubsection{3. Congelación del Sistema durante \texttt{apt upgrade} y Diálogos de \texttt{libc6}}
 \begin{itemize}
-    \item \textbf{Problema:} El sistema arrancaba exclusivamente en consola de texto (\texttt{kali login:}) sin cargar la interfaz gráfica Xfce.
-    \item \textbf{Por qué ocurre:} El gestor de sesiones \texttt{lightdm} quedó detenido o con dependencias rotas tras interrumpirse una configuración previa de paquetes del sistema.
-    \item \textbf{Solución aplicada:} Ejecución de \texttt{sudo dpkg --configure -a}, reinstalación de los paquetes base del entorno (\texttt{kali-desktop-xfce}, \texttt{lightdm}, \texttt{xserver-xorg-video-vmware}) y habilitación del servicio con \texttt{sudo systemctl enable lightdm}.
-\end{itemize}
-
-\subsection{4. Pérdida de Conectividad a Internet en la VM}
-\begin{itemize}
-    \item \textbf{Problema:} Tras reiniciar con el nuevo kernel o restaurar el estado de la máquina, Kali carecía de conexión a la red.
-    \item \textbf{Por qué ocurre:} La interfaz de red virtual \texttt{eth0} permanecía en estado \texttt{DOWN} sin concesión DHCP activa.
-    \item \textbf{Solución aplicada:} Verificación de la conexión del adaptador en modo \textbf{NAT} en VirtualBox y levantamiento manual de la interfaz mediante \texttt{sudo ip link set eth0 up} seguido de \texttt{sudo dhclient -v eth0}.
-\end{itemize}
-
-\subsection{5. Error de Firma Criptográfica GPG (\texttt{NO\_PUBKEY})}
-\begin{itemize}
-    \item \textbf{Problema:} Al ejecutar \texttt{sudo apt update}, el gestor devolvía el error \texttt{The following signatures couldn't be verified because the public key is not available: NO\_PUBKEY ED65462EC8D5E4C5}.
-    \item \textbf{Por qué ocurre:} La imagen base de Kali contenía una clave de firma de repositorio expirada o revocada tras la rotación oficial de claves del proyecto.
-    \item \textbf{Solución aplicada:} Descarga y sustitución directa del anillo de claves vigente mediante:
-    \begin{verbatim}
-sudo wget https://archive.kali.org/archive-keyring.gpg \
-  -O /usr/share/keyrings/kali-archive-keyring.gpg
-    \end{verbatim}
-\end{itemize}
-
-\subsection{6. Congelación del Sistema durante \texttt{apt upgrade} y Diálogos de \texttt{libc6}}
-\begin{itemize}
-    \item \textbf{Problema:} La máquina virtual se congelaba al intentar actualizar más de 2200 paquetes simultáneamente.
-    \item \textbf{Por qué ocurre:} La descompresión paralela de paquetes pesados agotaba la RAM asignada (sin partición \textit{swap} configurada) y saturaba la CPU virtual mientras el escritorio Xfce consumía recursos gráficos. Adicionalmente, el reinicio automático de servicios durante la actualización de \texttt{libc6} podía interrumpir la sesión gráfica.
+    \item \textbf{Problema:} la máquina virtual se congelaba al intentar actualizar más de 2200 paquetes simultáneamente.
+    \item \textbf{Por qué ocurre:} la descompresión paralela de paquetes pesados agotaba la RAM asignada (sin partición \textit{swap} configurada) y saturaba la CPU virtual mientras el escritorio Xfce consumía recursos gráficos. Además, el reinicio automático de servicios durante la actualización de \texttt{libc6} podía interrumpir la sesión gráfica.
     \item \textbf{Solución aplicada:}
     \begin{enumerate}
+    	\item Descarga y sustitución directa del anillo de claves vigente mediante:
+    	\begin{verbatim}
+    		sudo wget https://archive.kali.org/archive-keyring.gpg \
+    		-O /usr/share/keyrings/kali-archive-keyring.gpg
+    	\end{verbatim}
         \item Creación de un archivo de intercambio de emergencia de 2 GB (\texttt{/swapfile}).
         \item Selección de \textbf{\texttt{<No>}} ante el reinicio automático de servicios de \texttt{libc6} (reiniciando únicamente \texttt{cron}).
         \item Abandono del \texttt{upgrade} completo en favor de la instalación selectiva exclusiva de las dependencias necesarias.
     \end{enumerate}
 \end{itemize}
 
-\subsection{7. Desfase de Cabeceras del Kernel, Error \texttt{run-parts} y Compilación de LiME}
+\subsection{4. Desfase de Cabeceras del Kernel, Error \texttt{run-parts} y Compilación de LiME}
 \begin{itemize}
-    \item \textbf{Problema:} Al compilar LiME con \texttt{make}, fallaba con \texttt{/lib/modules/6.8.11-amd64/build: No such file or directory}. Al intentar instalar \texttt{linux-headers}, el paquete \texttt{6.8.11} ya no existía en los repositorios y la instalación del kernel \texttt{7.2.15} fallaba con \texttt{run-parts: missing operand}.
+    \item \textbf{Problema:} al compilar LiME con \texttt{make}, fallaba con \texttt{/lib/modules/6.8.11-amd64/build: No such file or directory}. Al intentar instalar \texttt{linux-headers}, el paquete \texttt{6.8.11} ya no existía en los repositorios y la instalación del kernel \texttt{7.2.15} fallaba con \texttt{run-parts: missing operand}.
     \item \textbf{Por qué ocurre:} Kali Linux es una distribución \textit{rolling release} que elimina las cabeceras de kernels antiguos de sus espejos principales. Por otro lado, el script de post-instalación del nuevo kernel \texttt{7.2.15} requería versiones actualizadas de \texttt{initramfs-tools} y \texttt{debianutils} para ejecutar \texttt{run-parts} correctamente.
     \item \textbf{Solución aplicada:}
     \begin{enumerate}
