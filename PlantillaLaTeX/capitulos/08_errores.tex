@@ -53,6 +53,13 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	\subsection{Problemas con la aplicación de Volatility}
 	Como he explicado en la sección anterior, para este punto ya tenemos todo el entorno de la aplicación preparada y solo quedaría realizar el análisis forense  de la imagen de memoria física adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}).\\
 	 Al empezar con esta tarea surgieron dos impedimentos técnicos inherentes a la arquitectura de \textbf{Volatility 3} frente a \textit{kernels}  modernos (en el caso de mi máquina virtual \texttt{6.8.11-amd64}).
+	 \begin{figure}[H]
+	 	\centering
+	 	\includegraphics[width=0.9\textwidth]{Recursos/volatility no funciona.png}
+	 	\caption{Error en volatility}
+	 	\label{fig:no}
+	 \end{figure}
+
 	
 	\subsubsection{Unsatisfied requirement: kernel.symbol\_table\_name}
 	Mi máquina tiene 6GiB de memoria RAM, esto supone miles de millones de bits que Volatility tiene que interpretar al lanzarle el análisis. En concreto al invocar los complementos de análisis (\texttt{linux.pslist}), el motor automático de reconocimiento \texttt{automagic} devolvió el error \texttt{Unsatisfied requirement: kernel.symbol\_table\_name}.\\
@@ -61,6 +68,15 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	El intento de solución para este error fue recuperar de manera manual el paquete de depuración correspondiente a la versión del kernel de mi distribución de linux desde un repositorio \texttt{old.kali.org} (de \textit{old realeases}), \\ para extraer el binario  y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).\\
 	Una vez tenemos esto, empleo la herramienta  \texttt{dwarf2json} para traducir esta información de deputación en código DWARF (formato estándar para la depuración de código en Linux) a un JSON compirmido  en ISF (\textit{Intermediate Symbol Format},  interpertable para Volatility (la versión 3 requiere el formato  kali-6.8.11-amd64.json.xz) para poder validar su integridad y coincidencia con el \textit{banner} mediante un \textit{plugin} \textit{isfinfo}.
 	\textbf{Actuación realizada:}
+	
+	 \begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\textwidth]{Recursos/intentoDiccionario.png}
+		\caption{Intento de empelear diccionari}
+		\label{fig:dic}
+	\end{figure}
+	
+
 
 	
 	\subsection{\texttt{No suitable linux banner could be matched}.}
@@ -72,7 +88,16 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 		Esto hace que la predicción de memoria de la aplicación falle por lo que el análisis no se puede llevar a cabo.		
 	\end{itemize}
 	Para poder realizar el análisis, se ha decidido hacer una copia del volcado en  formato binario plano (\texttt{evidencias.raw}, de 9,06 GB de tamaño). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.\\
-	Su posterior análisis, se ralizará con un script de Python que \textit{parseará} y procesará el fichero en binario para poder sacar las conclusiones que se expondrán más adelante en este informe.
+	Su posterior análisis, se ralizará con un script de Python que \textit{parseará} y procesará el fichero en binario para poder sacar las conclusiones que se expondrán más adelante en este informe.	
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\textwidth]{Recursos/conversionaraw.png}
+		\caption{RAW}
+		\label{fig:raw}
+	\end{figure}
+	
+	
 	
 \section{Justificación metodológica de la transición a (RAW) bajo ISO/IEC 27037}
 

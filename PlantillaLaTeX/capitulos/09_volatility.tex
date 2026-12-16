@@ -43,10 +43,21 @@ En esta sección profundizaremos sobre la correlación entre el entorno sus argu
 	\item \textbf{Intérpretes de comandos y utilidades del sistema:} para la última parte de las acciones que se pedía en el documento he tenido que abrir varias terminales  \texttt{/usr/bin/zsh} (\texttt{TERM=xterm-256color}) y \texttt{/bin/bash}, además de utilidades de red y diagnóstico (\texttt{/usr/bin/ip}, \texttt{/usr/bin/ping}, \texttt{/usr/bin/ssh}), bibliotecas de transferencia (\texttt{curl} / \texttt{libcurl}), el gestor Bluetooth (\texttt{/usr/bin/python3 /usr/bin/blueman-applet}) y procesos de espera (\texttt{/usr/bin/sleep}). Con esto confirmo que he hecho el ping a la dirección 8.8.8.8 y que he generado un pequeño proceso invocado en segundo plano.
 \end{itemize}
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Recursos/SSH_LOCALHOST.png}
+	\caption{SSH}
+	\label{fig:ssh}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Recursos/sleep+ping.png}
+	\caption{SSH}
+	\label{fig:sleep}
+\end{figure}
+
 \subsection{Discriminación de falsos positivos}
-
 Como en cualquier situación de peritaje o análisis, existen datos que nos pueden inducir a error, puesto que  el volcado incorpora artefactos residuales que deben descartarse como acciones directas del usuario:
-
 \begin{itemize}
 	\item \textbf{Cadenas constantes de binarios y bibliotecas:} entradas con especificadores de formato (\texttt{DISPLAY=\%s}, \texttt{HOME=\%s}, \texttt{SSH\_CONNECTION=\%.50s \%d \%.50s \%d}) y fragmentos de código de depuración (\texttt{../../auth.c}, \texttt{sym\_curl\_easy\_init}) corresponden a secciones de solo lectura (\texttt{.rodata}) de bibliotecas compartidas mapeadas en RAM. Esto, se debe a las dependencias tanto del entrono gráfico como del propio LiME para poder funcionar de manera correcta.
 	\item \textbf{Tablas internas de sugerencias del navegador:} las cadenas \texttt{firefox clear cache}, \texttt{firefox keeps crashing} o \texttt{firefox for mac} presentan sufijos correlativos en codificación ASCII (\texttt{;}, \texttt{<}, \texttt{=}, \texttt{>}, \texttt{?}, \texttt{@}, \texttt{A}--\texttt{Z}), perteneciendo al diccionario de autocompletado de Firefox y no a comandos ejecutados en consola. Esto se corresponde a demonios que invoca firefox o ficheros que carga en caché para el correcto funcionamiento de la palicación.

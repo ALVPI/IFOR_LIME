@@ -3,4 +3,9 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces Agotamiento del disco virtual durante la adquisición de memoria con LiME y estado del espacio libre antes del traslado de la evidencia.}}{4}{figure.caption.5}%
 \contentsline {figure}{\numberline {2.2}{\ignorespaces Verificación de la huella SHA-256 de la evidencia tras el traslado a la carpeta compartida del anfitrión.}}{5}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Error en volatility}}{7}{figure.caption.7}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Intento de empelear diccionari}}{8}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces RAW}}{9}{figure.caption.9}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces SSH}}{13}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces SSH}}{13}{figure.caption.12}%
