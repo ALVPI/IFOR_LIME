@@ -1,9 +1,8 @@
 \chapter{Errores y Resolución de Incidencias}
-\section{Gestión de Almacenamiento y Traslado de Evidencias mediante Carpeta Compartida}
 
-\subsection{Problema del llenado del disco.}
+\section{Problema del llenado del disco.}
 Durante la fase de volcado de la memoria RAM empleando la herramienta  \textbf{LiME} se produjo el error crítico \texttt{No space left on device} al intentar registrar la firma criptográfica SHA-256 del volcado generado (\texttt{analisisRam.lime}). Desde el punto de vista de la arquitectura de sistemas y la adquisición forense, este fenómeno responde la correspondencia 1 a 1 entre la RAM de la VM y su tamaño de disco.\\ 
-La máquina virtual contaba con 24 GB de espacio de disco y 6GB de RAM, el problema de esto es que la distribución, ocupa 15GB por su \textit{kernel} y dependencias dejando poco espacio en el disco para almacenar el volcado, llegando a provocar un \textit{crasheo} de la máquina tras un reinico.
+La máquina virtual contaba con 24 GB de espacio de disco y 6GB de RAM, el problema de esto es que la distribución, ocupa 15GB por su \textit{kernel} y dependencias dejando poco espacio en el disco para almacenar el volcado, llegando a provocar un \textit{crasheo} de la máquina tras un reinicio.
 
 \begin{figure}[H]
     \centering
@@ -19,13 +18,14 @@ sudo mkdir -p /mnt/mac
 sudo mount -t vboxsf EvidenciasMac /mnt/mac
 sudo mv /home/alvlope/Desktop/Evidencias/analisisRam.lime /mnt/mac/
     \end{verbatim}
-    Al cruzar fronteras de sistemas de archivos distintos, la operación \texttt{mv} ejecutó una copia secuencial completa seguida de la liberación de los inodos originales en \texttt{/dev/sda1}, recuperando inmediatamente los $8,2\text{ GiB}$ libres en Kali Linux mientras el archivo permanecía accesible en \texttt{/mnt/mac/analisisRam.lime} para su posterior análisis con Volatility 3.
-     \textbf{Descarga del módulo del kernel y verificación de cadena de custodia:} Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante \texttt{sudo rmmod lime}, se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
+    La ejecución del comando  \texttt{mv} se realizó tras la finalización del volcado hecho por LiME, y se basa en una copia secuencial completa seguida de la liberación de los inodos originales en \texttt{/dev/sda1}, recuperando inmediatamente los $8,2\text{GiB}$ libres en Kali Linux mientras el archivo permanecía accesible en \texttt{/mnt/mac/analisisRam.lime} para su posterior análisis.
+\section{Descarga del módulo del kernel y verificación de cadena de custodia}
+    Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante (\texttt{sudo rmmod lime}), se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
     \begin{verbatim}
 mkdir -p ~/evidencias_forenses
 sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidencia.txt
     \end{verbatim}
-    La coincidencia exacta con el hash calculado antes del traslado (\texttt{332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b3}) validó la integridad forense del volcado.
+    La coincidencia exacta con el hash calculado antes del traslado (\texttt{332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b3}) validó la integridad forense del volcado. He hecho este paso para demostrar que el volcado en memoria no se ha manipulado, ya no sólo por la integridad del análisis y no partir de unos datos falsos  sino de cara a aplicar una "cadena de custodia" como hemos hecho para la anterior entrega.
 
 \begin{figure}[H]
     \centering
@@ -34,28 +34,57 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
     \label{fig:hash-evidencia}
 \end{figure}
 
-\section{Metodología de Preprocesamiento y Resolución de Incidencias en el Análisis de Memoria}
+\section{Metodología de preprocesamiento y resolución del incidencias al emplear Volatility}
+	\subsection{Instalación del \textit{software} Volatility 3}
+	Tras tener el volcado de RAM preparado, procedo a instalar Volatility 3 empleando los siguientes comandos:
+	    \begin{verbatim}
+	  	sudo apt update && sudo apt install -y git python3-pip python3-venv
+	  	git clone https://github.com/volatilityfoundation/volatility3.git
+	  	cd volatility3
+	  \end{verbatim}
+	 Una vez que estoy dentro del directorio de la aplicación, queda el paso de crear el entorno virtual (venv), por culpa del \textbf{bloqueo del sistema (PEP 668)}.  Por motivos de seguridad en \textit{kernels} modernos de Linux, en mi caso Kali, hay una medida de protección que impide ejecutar un \texttt{pip install} y evitar que se sobreescriban librerías clave para el correcto funcionamiento del sistema. En mi caso el error que devolvía el \texttt{pip} es: \textit{error: externally-managed-environment}. Esta aplicación, al igual que muchas, tiene dependencias de versiones exactas de librerías de Python como pueden ser \texttt{pefile}, \texttt{yara-python}, \texttt{capstone} o \texttt{pycryptodome}, con sus respectivas versiones, lo que provocaría ese bloqueo de sistema. De tal manera que, al tener un \textit{venv}, creamos un entorno aislado del \textit{kernel} donde Volatility puede trabajar sin ningún tipo de problema.
+	 	  \begin{verbatim}
+	 		python3 -m venv venv
+	 		source venv/bin/activate
+	 		pip install --upgrade pip
+	 		pip install -e ".[full]"
+	 	\end{verbatim}
+	 	Con el último comando instalamos todas las dependencias de la aplicación.\\
+	\subsection{Problemas con la aplicación de Volatility}
+	Como he explicado en la sección anterior, para este punto ya tenemos todo el entorno de la aplicación preparada y solo quedaría realizar el análisis forense  de la imagen de memoria física adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}).\\
+	 Al empezar con esta tarea surgieron dos impedimentos técnicos inherentes a la arquitectura de \textbf{Volatility 3} frente a \textit{kernels}  modernos (en el caso de mi máquina virtual \texttt{6.8.11-amd64}).
+	
+	\subsubsection{Unsatisfied requirement: kernel.symbol\_table\_name}
+	Mi máquina tiene 6GiB de memoria RAM, esto supone miles de millones de bits que Volatility tiene que interpretar al lanzarle el análisis. En concreto al invocar los complementos de análisis (\texttt{linux.pslist}), el motor automático de reconocimiento \texttt{automagic} devolvió el error \texttt{Unsatisfied requirement: kernel.symbol\_table\_name}.\\
+	Esto ocurre porque en Linux, a diferencia de los sistemas con un OS Windows, no tiene se descargan los símbolos de de depuración de unos servidores centrales, sino que son únicos de cada versión del \textit{ kenel} y  cada estructura interna  (\texttt{task\_struct}, tablas de descriptores, \ldots). \\
+	Traducido a un lenguaje más mundano, estos símbolos de depuración no son ni más ni menos que  un archivo de referencia que funciona como un mapa o diccionario entre el código legible por humanos y los bytes crudos que el procesador maneja en la memoria. Sin este traductor, la aplicaicón no sabe cómo  leer la memoria RAM de la máquina virtual.\\
+	El intento de solución para este error fue recuperar de manera manual el paquete de depuración correspondiente a la versión del kernel de mi distribución de linux desde un repositorio \texttt{old.kali.org} (de \textit{old realeases}), para extraer el binario  y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).\\
+	Una vez tenemos esto, empleo la herramienta  \texttt{dwarf2json} para traducir esta información de deputación en código DWARF (formato estándar para la depuración de código en Linux) a un JSON compirmido  en ISF (\textit{Intermediate Symbol Format},  interpertable para Volatility (la versión 3 requiere el formato  kali-6.8.11-amd64.json.xz) para poder validar su integridad y coincidencia con el \textit{banner} mediante un \textit{plugin} \textit{isfinfo}.
+	\textbf{Actuación realizada:}
 
-Durante la fase de análisis forense de la imagen de memoria física adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}), surgieron dos impedimentos técnicos inherentes a la arquitectura de \textbf{Volatility 3} frente a núcleos Linux modernos (\texttt{6.8.11-amd64}). A continuación, se detallan las actuaciones realizadas sobre una copia de trabajo y su fundamentación teórica.
+	
+	\subsection{\texttt{No suitable linux banner could be matched}.}
+	Pese a disponer de una tabla de símbolos válida (216\,473 símbolos reconocidos), la validación de la capa de traducción falló con el diagnóstico. Tras una cierta investigación, he podidio deducir que este se debe a dos factores combinados:
+	\begin{itemize}
+		\item \textbf{Contaminación de memoria por caché de paquetes:} el escaneo con \texttt{banners.Banners} reveló la presencia simultánea en RAM del \textit{banner} activo del kernel (\texttt{6.8.11-amd64}) junto con siete cadenas residuales de una versión posterior (\texttt{7.2.15+kali-amd64}) cargadas en los búferes de disco durante las consultas a los repositorios \texttt{apt}. Esto quiere que dentro de la máquina virtual, debido a los problemas explicados en la primera sección conviven dos \textit{kernels} en la memoria RAM, ya que, en resumen, se tuvieron que hacer un \textit{downgrade} para poder instalar ciertas dependencias y configuraciones de la máquina virtual.
+		\item \textbf{Fragmentación de rangos y KASLR:} El formato \texttt{LiME} almacena los rangos de memoria física no contiguos precedidos por cabeceras de 32 bytes (\texttt{magic 0x4c694d45}). En núcleos Linux 6.8+ con aleatorización de espacio de direcciones del kernel (\textit{KASLR}) y \texttt{PREEMPT\_DYNAMIC}, la capa \texttt{LimeLayer} de Volatility 3 (v2.29.0) presenta dificultades para calcular el desplazamiento físico-virtual (\textit{kaslr\_shift}) cuando coexisten múltiples firmas de \textit{banner}.\\
+		KASLR es un sistema de seguridad que hace que cada vez que arranques el OS, lo haga en una posición de memoria diferente, para evitar ataques de overflow de RAM y poder acceder a secciones protegidas o hacer diferentes técnicas de ciberataque. \\
+		Esto hace que la predicción de memoria de la aplicación falle por lo que el análisis no se puede llevar a cabo.		
+	\end{itemize}
+	Para poder realizar el análisis, se ha decidido hacer una copia del volcado en  formato binario plano (\texttt{evidencias.raw}, de 9,06 GB de tamaño). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.\\
+	Su posterior análisis, se ralizará con un script de Python que \textit{parseará} y procesará el fichero en binario para poder sacar las conclusiones que se expondrán más adelante en este informe.
+	
+\section{Justificación Metodológica de la Transición a Análisis Físico Directo (RAW) bajo ISO/IEC 27037}
 
-\subsection{1. Generación de la Tabla de Símbolos Intermedios (ISF)}
-\textbf{Problema detectado:} Al invocar los complementos de análisis (\texttt{linux.pslist}), el motor \texttt{automagic} devolvió el error \texttt{Unsatisfied requirement: kernel.symbol\_table\_name}.
+Este cambio de formato, se ha podidio realizar por lo especificado en la  norma internacional \textbf{UNE-EN ISO/IEC 27037} (\textit{Tecnología de la información. Técnicas de seguridad. Directrices para la identificación, recogida, adquisición y preservación de evidencias digitales}). 
 
-\textbf{Justificación teórica:} A diferencia de los sistemas Windows —cuyos símbolos de depuración (PDB) son descargados dinámicamente desde los servidores públicos de Microsoft—, cada compilación del kernel de Linux presenta desplazamientos únicos en sus estructuras internas (\texttt{task\_struct}, tablas de descriptores, etc.). Sin un mapa exacto de símbolos, Volatility 3 no puede interpretar los bytes crudos de la memoria RAM.
+\subsection{Conformidad con los Principios de la Norma ISO/IEC 27037}
+Ante una barrera de compatibilidad estructural entre una herramienta de análisis automático y un sistema operativo moderno, la norma \textbf{ISO/IEC 27037} avala la adaptación de las técnicas de análisis siempre que se garanticen los siguientes principios fundamentales:
 
-\textbf{Actuación realizada:}
-\begin{enumerate}
-	\item Se recuperó el paquete de depuración correspondiente a la versión exacta del núcleo capturado (\texttt{linux-image-6.8.11-amd64-dbg}) desde los repositorios históricos de Kali Linux (\texttt{old.kali.org}) para extraer el binario sin recortar (\texttt{vmlinux-6.8.11-amd64}) y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).
-	\item Mediante la herramienta \texttt{dwarf2json}, se tradujo la información de depuración DWARF al formato JSON comprimido (\textit{Intermediate Symbol Format}, ISF) requerido por Volatility 3 (\texttt{kali-6.8.11-amd64.json.xz}), validando su integridad y coincidencia de \textit{banner} mediante el plugin \texttt{isfinfo}.
-\end{enumerate}
-
-\subsection{2. Conversión de Contenedor LiME a Imagen Plana (RAW) y Desambiguación de KASLR}
-\textbf{Problema detectado:} Pese a disponer de una tabla de símbolos válida (216\,473 símbolos reconocidos), la validación de la capa de traducción falló con el diagnóstico \texttt{No suitable linux banner could be matched}.
-
-\textbf{Justificación teórica:} Este bloqueo obedece a dos factores combinados:
 \begin{itemize}
-	\item \textbf{Contaminación de memoria por caché de paquetes:} El escaneo con \texttt{banners.Banners} reveló la presencia simultánea en RAM del \textit{banner} activo del kernel (\texttt{6.8.11-amd64}) junto con siete cadenas residuales de una versión posterior (\texttt{7.2.15+kali-amd64}) cargadas en los búferes de disco durante las consultas a los repositorios \texttt{apt}.
-	\item \textbf{Fragmentación de rangos y KASLR:} El formato \texttt{LiME} almacena los rangos de memoria física no contiguos precedidos por cabeceras de 32 bytes (\texttt{magic 0x4c694d45}). En núcleos Linux 6.8+ con aleatorización de espacio de direcciones del kernel (\textit{KASLR}) y \texttt{PREEMPT\_DYNAMIC}, la capa \texttt{LimeLayer} de Volatility 3 (v2.29.0) presenta dificultades para calcular el desplazamiento físico-virtual (\textit{kaslr\_shift}) cuando coexisten múltiples firmas de \textit{banner}.
+	\item \textbf{Preservación e integridad de la evidencia original:} en ningún momento se ha modificado ni alterado el volcado original. Todas las operaciones de conversión a formato binario plano, que han dado como resultado el fichero (\texttt{evidencias.raw}) y extracción de artefactos se han ejecutado exclusivamente sobre una copia de trabajo verificada mediante funciones resumen criptográficas (\texttt{SHA-256}), manteniendo intacta la cadena de custodia.
+	
+	\item \textbf{Auditabilidad y repetibilidad del procedimiento:} cada fase del diagnóstico, desde la generación de símbolos ISF con \texttt{dwarf2json} hasta la eliminación de cabeceras de metadatos de 32 bytes de LiME y el escaneo de firmas en memoria física,  queda documentada con comandos deterministas y reproducibles, permitiendo que cualquier tercer perito obtenga exactamente los mismos resultados a partir de la evidencia original.
+	
+	\item \textbf{Idoneidad y competencia técnica ante evidencia volátil :} la norma establece que el especialista (\textit{DEFR}, \textit{Digital Evidence First Responder}) debe seleccionar las herramientas y métodos adecuados para evitar la pérdida o imposibilidad de interpretación de los datos, en nuestro caso volátiles al estar trabajando con la memoria RAM. Cuando el \textit{parseo} lógico de alto nivel (basado en \texttt{task\_struct}) hecho por Volatility,  resulta inviable por los motivos antes especificados, el análisis forense sobre la imagen física cruda (\texttt{RAW}) constituye una técnica pericial válida,y exhaustiva que permite llegar a los  objetivos de la investigación especificados en el enunciado de esta práctica(argumentos de procesos en ejecución, historial de comandos de intérpretes, variables de entorno y búferes de red).
 \end{itemize}
-
-\textbf{Actuación realizada:} Preservar intacta la evidencia original (\texttt{evidencias.lime}) y generar una copia de trabajo en formato binario plano (\texttt{evidencias.raw}). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.
