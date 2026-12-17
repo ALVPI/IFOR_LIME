@@ -23,9 +23,11 @@ sudo mv /home/alvlope/Desktop/Evidencias/analisisRam.lime /mnt/mac/
     Tras liberar el espacio y retirar el módulo \texttt{lime} de la memoria mediante (\texttt{sudo rmmod lime}), se recalculó la huella digital criptográfica SHA-256 sobre la evidencia trasladada para demostrar que no sufrió alteración ni corrupción bit a bit durante la transferencia:
     \begin{verbatim}
 mkdir -p ~/evidencias_forenses
-sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidencia.txt
+sha256sum /mnt/mac/analisisRam.lime | \
+  tee -a ~/evidencias_forenses/hash_evidencia.txt
     \end{verbatim}
-    La coincidencia exacta con el hash calculado antes del traslado (\texttt{332499f239d0161187aaae6f4822c5f680aec0285e9071513e311fe7db905b3}) validó la integridad forense del volcado. He hecho este paso para demostrar que el volcado en memoria no se ha manipulado, ya no sólo por la integridad del análisis y no partir de unos datos falsos  sino de cara a aplicar una "cadena de custodia" como hemos hecho para la anterior entrega.
+    La coincidencia exacta con el hash calculado antes del traslado\\
+    (\texttt{332499f239d0161\allowbreak 187aaae6f4822c5f\allowbreak 680aec0285e90715\allowbreak 13e311fe7db905b3}) validó la integridad forense del volcado. He hecho este paso para demostrar que el volcado en memoria no se ha manipulado, ya no sólo por la integridad del análisis y no partir de unos datos falsos  sino de cara a aplicar una "cadena de custodia" como hemos hecho para la anterior entrega.
 
 \begin{figure}[H]
     \centering
@@ -54,11 +56,11 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	Como he explicado en la sección anterior, para este punto ya tenemos todo el entorno de la aplicación preparada y solo quedaría realizar el análisis forense  de la imagen de memoria física adquirida mediante el módulo \texttt{LiME} (\texttt{evidencias.lime}).\\
 	 Al empezar con esta tarea surgieron dos impedimentos técnicos inherentes a la arquitectura de \textbf{Volatility 3} frente a \textit{kernels}  modernos (en el caso de mi máquina virtual \texttt{6.8.11-amd64}).
 	 \begin{figure}[H]
-	 	\centering
-	 	\includegraphics[width=0.9\textwidth]{Recursos/volatility no funciona.png}
-	 	\caption{Error en volatility}
-	 	\label{fig:no}
-	 \end{figure}
+		\centering
+		\includegraphics[width=0.9\textwidth]{Recursos/1ºscanner.png}
+		\caption{1º Scanner con volatility que ya muestra la presencia de errores.}
+		\label{fig:error}
+	\end{figure}
 
 	
 	\subsubsection{Unsatisfied requirement: kernel.symbol\_table\_name}
@@ -67,17 +69,23 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 	Traducido a un lenguaje más mundano, estos símbolos de depuración no son ni más ni menos que  un archivo de referencia que funciona como un mapa o diccionario entre el código legible por humanos y los bytes crudos que el procesador maneja en la memoria. Sin este traductor, la aplicaicón no sabe cómo  leer la memoria RAM de la máquina virtual.\\
 	El intento de solución para este error fue recuperar de manera manual el paquete de depuración correspondiente a la versión del kernel de mi distribución de linux desde un repositorio \texttt{old.kali.org} (de \textit{old realeases}), \\ para extraer el binario  y su mapa de direcciones (\texttt{System.map-6.8.11-amd64}).\\
 	Una vez tenemos esto, empleo la herramienta  \texttt{dwarf2json} para traducir esta información de deputación en código DWARF (formato estándar para la depuración de código en Linux) a un JSON compirmido  en ISF (\textit{Intermediate Symbol Format},  interpertable para Volatility (la versión 3 requiere el formato  kali-6.8.11-amd64.json.xz) para poder validar su integridad y coincidencia con el \textit{banner} mediante un \textit{plugin} \textit{isfinfo}.
-	\textbf{Actuación realizada:}
-	
+	A continuación muestro los comandos empleados:
+	\begin{lstlisting}[style=terminal,breaklines=true]
+		./dwarf2json linux \
+		--elf /usr/lib/debug/boot/vmlinux-6.8.11-amd64 \
+		--system-map /boot/System.map-6.8.11-amd64 | xz > kali-6.8.11-amd64.json.xz
+		
+		# Moverlo a la ruta de símbolos de Linux en tu instalación de Volatility 3
+		cp kali-6.8.11-amd64.json.xz ~/volatility3/volatility3/symbols/linux/
+		vol isfinfo -u file:///home/alvlope/volatility3/volatility3/symbols/linux/kali-6.8.11-amd64.json.xz
+	\end{lstlisting}
 	 \begin{figure}[H]
 		\centering
 		\includegraphics[width=0.9\textwidth]{Recursos/intentoDiccionario.png}
-		\caption{Intento de empelear diccionari}
+		\caption{Intento de empelear diccionario}
 		\label{fig:dic}
 	\end{figure}
 	
-
-
 	
 	\subsection{\texttt{No suitable linux banner could be matched}.}
 	Pese a disponer de una tabla de símbolos válida (216\,473 símbolos reconocidos), la validación de la capa de traducción falló con el diagnóstico. Tras una cierta investigación, he podidio deducir que este se debe a dos factores combinados:
@@ -87,8 +95,16 @@ sha256sum /mnt/mac/analisisRam.lime | tee -a ~/evidencias_forenses/hash_evidenci
 		KASLR es un sistema de seguridad que hace que cada vez que arranques el OS, lo haga en una posición de memoria diferente, para evitar ataques de overflow de RAM y poder acceder a secciones protegidas o hacer diferentes técnicas de ciberataque. \\
 		Esto hace que la predicción de memoria de la aplicación falle por lo que el análisis no se puede llevar a cabo.		
 	\end{itemize}
-	Para poder realizar el análisis, se ha decidido hacer una copia del volcado en  formato binario plano (\texttt{evidencias.raw}, de 9,06 GB de tamaño). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.\\
+	
+	Para poder realizar el análisis hice un código en python para modificar los desplazamientos del fichero de memoria, en una copia realizada en caliente, para no modificar la copia origina, dicho código se puede consultar en los anexos del documento. Lamentablemente el pequeño \textit{script} en Python no llegaba a solventar el problema.\\
+	Tras varios intentos y pequeñas modificaciones en el \textit{script} vi que no habia manera de solucionarlo y ampliar la RAM no era una opción debido a la política restrictiva del hiperviso de MAC por lo que he decidido hacer una copia del volcado en  formato binario plano (\texttt{evidencias.raw}, (de 9,06 GB de tamaño). Para ello, se eliminaron exclusivamente las cabeceras de metadatos de 32 bytes de LiME (que era gran parte del problema del desplazamiento en memoria )y se rellenaron con ceros (\texttt{0x00}) los huecos de direcciones reservadas por el hardware (MMIO/ACPI), permitiendo que el apilador estándar (\texttt{Intel32eStacker}) resuelva de forma directa la paginación de memoria sin alterar el contenido de los datos capturados.\\
 	Su posterior análisis, se ralizará con un script de Python que \textit{parseará} y procesará el fichero en binario para poder sacar las conclusiones que se expondrán más adelante en este informe.	
+	 \begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\textwidth]{Recursos/volatility no funciona.png}
+		\caption{Error en volatility tras la ejecución del código de desplazamiento}
+		\label{fig:no}
+	\end{figure}
 	
 	\begin{figure}[H]
 		\centering

@@ -55,7 +55,7 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
 
 \subsection{Pantalla negra, pérdida de refresco y error \texttt{vmwgfx}}
 \begin{itemize}
-    \item \textbf{Problema:} la ventana de la máquina virtual se quedaba completamente en negro tras lanzar algún comando, cambiar de escritorio en macOS (\textit{Mission Control}) o reiniciar, mostrando el error \texttt{[drm] *ERROR* \textit{vmwgfx seems to be running on an unsupported hypervisor}}.
+    \item \textbf{Problema:} {\sloppy la ventana de la máquina virtual se quedaba completamente en negro tras lanzar algún comando, cambiar de escritorio en macOS (\textit{Mission Control}) o reiniciar, mostrando el error \texttt{[drm] *ERROR* vmwgfx seems to be running on an unsupported hypervisor}.\par}
     \item \textbf{Por qué ocurre:} al cambiar de espacio de escritorio en macOS, el \textit{framebuffer} de VirtualBox pierde el evento de redibujado. Además, la aceleración 3D y el controlador \texttt{VMSVGA} entran en conflicto con el hipervisor sobre macOS al cargar kernels recientes.
     \item \textbf{Solución aplicada:}
     \begin{enumerate}
@@ -88,13 +88,16 @@ Error \texttt{run-parts} y falta de \texttt{linux-headers} & Desfase entre el ke
     \item \textbf{Por qué ocurre:} Kali Linux es una distribución \textit{rolling release} que elimina las cabeceras de kernels antiguos de sus espejos principales. Por otro lado, el script de post-instalación del nuevo kernel \texttt{7.2.15} requería versiones actualizadas de \texttt{initramfs-tools} y \texttt{debianutils} para ejecutar \texttt{run-parts} correctamente.
     \item \textbf{Solución aplicada:}
     \begin{enumerate}
-        \item Actualización aislada de las utilidades de arranque (\texttt{sudo apt install -y initramfs-tools grub-common debianutils}).
+        \item Actualización aislada de las utilidades de arranque\\
+        (\texttt{sudo apt install -y initramfs-tools\allowbreak\ grub-common debianutils}).
         \item Finalización de la configuración del kernel con \texttt{sudo dpkg --configure -a}, instalación de \texttt{build-essential} y \texttt{linux-headers-amd64}, y reinicio para cargar el kernel \texttt{7.2.15+kali-amd64}.
-        \item Clonación del repositorio oficial de LiME (\texttt{https://github.com/504ensicsLabs/LiME.git}), compilación con \texttt{make} en \texttt{\textasciitilde/LiME/src} e inserción del módulo compilado para extraer la memoria RAM:
+        \item Clonación del repositorio oficial de LiME (\url{https://github.com/504ensicsLabs/LiME.git}), compilación con \texttt{make} en \texttt{\textasciitilde/LiME/src} e inserción del módulo compilado para extraer la memoria RAM:
         \begin{verbatim}
 sudo insmod lime-$(uname -r).ko \
   "path=/home/alvlope/volcado_ram.lime format=lime"
         \end{verbatim}
     \end{enumerate}
 \end{itemize}
+
+
 

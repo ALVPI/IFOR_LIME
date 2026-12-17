@@ -104,6 +104,7 @@
   extendedchars=true,
   % "literate" permite escribir tildes y la ñ dentro del código.
   literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
 }
 % Estilo "terminal": fondo gris claro, tipo máquina de escribir y marco.
 \lstdefinestyle{terminal}{
@@ -183,6 +184,9 @@
 \renewcommand{\headrulewidth}{0.4pt}   % grosor del filete bajo la cabecera
 % Las dos líneas siguientes solo colorean ese filete con el color de acento.
 \renewcommand{\headrule}{\hbox to\headwidth{\color{acento!40}\leaders\hrule height \headrulewidth\hfill}}
+% Altura de cabecera suficiente para evitar avisos/solapes de fancyhdr.
+\setlength{\headheight}{22pt}
+\addtolength{\topmargin}{-10pt}
 
 % ---------- Cajas de aviso ----------
 % tcolorbox dibuja recuadros. Aquí creamos un entorno nuevo llamado

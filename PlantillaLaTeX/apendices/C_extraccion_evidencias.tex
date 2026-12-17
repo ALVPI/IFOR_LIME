@@ -1,0 +1,29 @@
+% apendices/C_extraccion_evidencias.tex
+% Anexo con el código fuente de los scripts empleados.
+% Tras \appendix (en main.tex) este \chapter se numera como "A", "B", "C"...
+\chapter{Código fuente de los scripts empleados}
+\label{ap:codigo-scripts}
+
+Este anexo recoge el código fuente de los scripts utilizados durante el análisis forense y la preparación del entorno de Volatility 3.
+
+\section{Script de extracción de evidencias en memoria}
+\label{ap:extraccion-evidencias}
+
+Este \textit{script} \ se emplea para la extracción en formato RAW del volcado hecho con LiME. Sigue la norma ISO/IEC~27037, puesto que preserva la evidencia originaly trabaja exclusivamente sobre la copia de trabajo, verificando la integridad de ambas mediante hashes SHA-256.
+
+\lstinputlisting[
+  style=python,
+  caption={Script de extracción forense de artefactos en memoria física (\texttt{extraer\_evidencias.py}).},
+  label={lst:extraer-evidencias}
+]{Recursos/extraer_evidencias.py}
+
+\section{Consulta de desplazamientos en la tabla de símbolos ISF}
+\label{ap:consulta-isf}
+
+El script \texttt{consultar\_offsets\_isf.py} permite inspeccionar una tabla de símbolos comprimida en \texttt{.json.xz} generada con \texttt{dwarf2json}, mostrando los metadatos del banner del \textit{kernel} y los desplazamientos de los campos de una estructura (por ejemplo, \texttt{task\_struct}), su finalidad era intentar arreglar el segundo de los errores que mostraba Volatility.
+
+\lstinputlisting[
+  style=python,
+  caption={Script de consulta de desplazamientos en una tabla de símbolos ISF (\texttt{consultar\_offsets\_isf.py}).},
+  label={lst:consultar-isf}
+]{Recursos/consultar_offsets_isf.py}
